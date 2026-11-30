@@ -17,7 +17,7 @@ jobs:
       run:
         shell: pwsh
     env:
-      VCPKG_ROOT: ${{ github.workspace }}/.ci/vcpkg
+      OPENBOR_VCPKG_ROOT: ${{ github.workspace }}/.ci/vcpkg
       VCPKG_DISABLE_METRICS: '1'
     steps:
       - uses: actions/checkout@v4
@@ -47,11 +47,11 @@ jobs:
           key: uwp-windows2022-v143-${{ hashFiles('uwp/vcpkg.json', 'uwp/triplets/*.cmake') }}
       - name: Bootstrap vcpkg
         run: |
-          & "$env:VCPKG_ROOT/bootstrap-vcpkg.bat" -disableMetrics
+          & "$env:OPENBOR_VCPKG_ROOT/bootstrap-vcpkg.bat" -disableMetrics
           if ($LASTEXITCODE) { throw 'vcpkg bootstrap failed' }
       - name: Build UWP dependencies
         run: |
-          & "$env:VCPKG_ROOT/vcpkg.exe" install --triplet=x64-openbor-uwp --overlay-triplets=uwp/triplets --x-manifest-root=uwp --x-install-root=uwp/vcpkg_installed 2>&1 | Tee-Object artifacts/dependencies.log
+          & "$env:OPENBOR_VCPKG_ROOT/vcpkg.exe" install --triplet=x64-openbor-uwp --overlay-triplets=uwp/triplets --x-manifest-root=uwp --x-install-root=uwp/vcpkg_installed 2>&1 | Tee-Object artifacts/dependencies.log
           if ($LASTEXITCODE) { throw 'UWP dependencies failed to build' }
       - name: Save successfully built dependencies
         if: steps.dependency-cache.outputs.cache-hit != 'true'
@@ -73,7 +73,7 @@ jobs:
             "-DCMAKE_CXX_COMPILER=$env:VS_INSTALL/VC/Tools/Llvm/x64/bin/clang-cl.exe" `
             '-DCMAKE_BUILD_TYPE=Release' `
             '-DCMAKE_SYSTEM_NAME=WindowsStore' '-DCMAKE_SYSTEM_VERSION=10.0' `
-            "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            "-DCMAKE_TOOLCHAIN_FILE=$env:OPENBOR_VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
             "-DVCPKG_INSTALLED_DIR=$env:GITHUB_WORKSPACE/uwp/vcpkg_installed" `
             '-DVCPKG_TARGET_TRIPLET=x64-openbor-uwp' `
             "-DVCPKG_OVERLAY_TRIPLETS=$env:GITHUB_WORKSPACE/uwp/triplets" `
@@ -90,7 +90,7 @@ jobs:
         if: always()
         run: |
           New-Item -ItemType Directory artifacts/dependency-logs -Force | Out-Null
-          Get-ChildItem "$env:VCPKG_ROOT/buildtrees/*/*.log" -File -ErrorAction SilentlyContinue | ForEach-Object {
+          Get-ChildItem "$env:OPENBOR_VCPKG_ROOT/buildtrees/*/*.log" -File -ErrorAction SilentlyContinue | ForEach-Object {
             Copy-Item $_.FullName "artifacts/dependency-logs/$($_.Directory.Name)-$($_.Name)"
           }
       - name: Upload build diagnostics
