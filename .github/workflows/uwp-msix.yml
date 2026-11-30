@@ -40,7 +40,8 @@ jobs:
           & "$vs/VC/Tools/Llvm/x64/bin/clang-cl.exe" --version
           if ($LASTEXITCODE) { throw 'ClangCL toolset not found' }
       - name: Restore dependency binary cache
-        uses: actions/cache@v4
+        id: dependency-cache
+        uses: actions/cache/restore@v4
         with:
           path: ~/AppData/Local/vcpkg/archives
           key: uwp-windows2022-v143-${{ hashFiles('uwp/vcpkg.json', 'uwp/triplets/*.cmake') }}
@@ -52,17 +53,23 @@ jobs:
         run: |
           & "$env:VCPKG_ROOT/vcpkg.exe" install --triplet=x64-openbor-uwp --overlay-triplets=uwp/triplets --x-manifest-root=uwp --x-install-root=uwp/vcpkg_installed 2>&1 | Tee-Object artifacts/dependencies.log
           if ($LASTEXITCODE) { throw 'UWP dependencies failed to build' }
+      - name: Save successfully built dependencies
+        if: steps.dependency-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/AppData/Local/vcpkg/archives
+          key: ${{ steps.dependency-cache.outputs.cache-primary-key }}
       - name: Configure engine with ClangCL
         run: |
           python uwp/generate_assets.py
           if ($LASTEXITCODE) { throw 'Asset generation failed' }
           cmake -S uwp -B build-uwp -G 'Visual Studio 17 2022' -A x64 -T ClangCL `
-            -DCMAKE_SYSTEM_NAME=WindowsStore -DCMAKE_SYSTEM_VERSION=10.0 `
+            '-DCMAKE_SYSTEM_NAME=WindowsStore' '-DCMAKE_SYSTEM_VERSION=10.0' `
             "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
             "-DVCPKG_INSTALLED_DIR=$env:GITHUB_WORKSPACE/uwp/vcpkg_installed" `
-            -DVCPKG_TARGET_TRIPLET=x64-openbor-uwp `
+            '-DVCPKG_TARGET_TRIPLET=x64-openbor-uwp' `
             "-DVCPKG_OVERLAY_TRIPLETS=$env:GITHUB_WORKSPACE/uwp/triplets" `
-            -DVCPKG_MANIFEST_INSTALL=OFF -DVCPKG_MSVC_CXX_WINRT_EXTENSIONS=OFF `
+            '-DVCPKG_MANIFEST_INSTALL=OFF' '-DVCPKG_MSVC_CXX_WINRT_EXTENSIONS=OFF' `
             2>&1 | Tee-Object artifacts/configure.log
           if ($LASTEXITCODE) { throw 'UWP configuration failed' }
       - name: Compile engine
@@ -71,6 +78,13 @@ jobs:
           if ($LASTEXITCODE) { throw 'Engine compilation failed; see build.log' }
       - name: Create and test-sign MSIX
         run: ./uwp/package.ps1
+      - name: Collect dependency logs without traversing source symlinks
+        if: always()
+        run: |
+          New-Item -ItemType Directory artifacts/dependency-logs -Force | Out-Null
+          Get-ChildItem "$env:VCPKG_ROOT/buildtrees/*/*.log" -File -ErrorAction SilentlyContinue | ForEach-Object {
+            Copy-Item $_.FullName "artifacts/dependency-logs/$($_.Directory.Name)-$($_.Name)"
+          }
       - name: Upload build diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -80,7 +94,7 @@ jobs:
             artifacts/*.log
             artifacts/*.binlog
             build-uwp/CMakeFiles/CMakeConfigureLog.yaml
-            .ci/vcpkg/buildtrees/**/*.log
+            artifacts/dependency-logs/*.log
           if-no-files-found: warn
           retention-days: 14
       - name: Upload experimental MSIX
