@@ -48,12 +48,17 @@ try {
     Export-Certificate -Cert $cert -FilePath $certFile | Out-Null
     & $signtool sign /fd SHA256 /s My /sha1 $cert.Thumbprint $package
     if ($LASTEXITCODE) { throw 'MSIX signing failed' }
-    Import-Certificate -FilePath $certFile -CertStoreLocation 'Cert:\CurrentUser\Root' | Out-Null
+    # App-package test certificates belong in TrustedPeople. Importing into
+    # the current user's Root store can wait for an invisible consent dialog
+    # on a headless runner.
+    Write-Host 'Trusting this test certificate temporarily in LocalMachine/TrustedPeople'
+    Import-Certificate -FilePath $certFile -CertStoreLocation 'Cert:\LocalMachine\TrustedPeople' | Out-Null
+    Write-Host 'Verifying the MSIX signature'
     & $signtool verify /pa /v $package
     if ($LASTEXITCODE) { throw 'MSIX signature verification failed' }
 } finally {
     if ($cert) {
-        Remove-Item "Cert:\CurrentUser\Root\$($cert.Thumbprint)" -ErrorAction SilentlyContinue
+        Remove-Item "Cert:\LocalMachine\TrustedPeople\$($cert.Thumbprint)" -ErrorAction SilentlyContinue
         Remove-Item "Cert:\CurrentUser\My\$($cert.Thumbprint)" -ErrorAction SilentlyContinue
     }
 }
@@ -63,6 +68,10 @@ if (!$vs) {
 }
 $vclibs = Get-ChildItem "$vs/VC/Redist/MSVC" -Recurse -Filter 'Microsoft.VCLibs.x64.14.00.appx' |
     Where-Object { $_.FullName -notmatch '[\\/]Debug[\\/]' } | Select-Object -First 1
+if (!$vclibs) {
+    $sdkRedist = "${env:ProgramFiles(x86)}/Microsoft SDKs/Windows Kits/10/ExtensionSDKs/Microsoft.VCLibs/14.0/Appx/Retail/x64/Microsoft.VCLibs.x64.14.00.appx"
+    $vclibs = Get-Item $sdkRedist -ErrorAction SilentlyContinue
+}
 if (!$vclibs) { throw 'UWP VCLibs framework package missing from Visual Studio redist' }
 New-Item -ItemType Directory "$OutputDirectory/Dependencies/x64" -Force | Out-Null
 Copy-Item $vclibs.FullName "$OutputDirectory/Dependencies/x64"

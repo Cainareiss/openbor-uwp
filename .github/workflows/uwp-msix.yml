@@ -85,6 +85,7 @@ jobs:
           cmake --build build-uwp --parallel 4 2>&1 | Tee-Object artifacts/build.log
           if ($LASTEXITCODE) { throw 'Engine compilation failed; see build.log' }
       - name: Create and test-sign MSIX
+        timeout-minutes: 5
         run: ./uwp/package.ps1
       - name: Collect dependency logs without traversing source symlinks
         if: always()
