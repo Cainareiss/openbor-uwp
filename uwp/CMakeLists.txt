@@ -31,6 +31,7 @@ target_compile_definitions(OpenBOR-UWP PRIVATE SDL_MAIN_HANDLED NOMINMAX)
 target_include_directories(OpenBOR-UWP PRIVATE "${ENGINE}/uwp")
 target_link_libraries(OpenBOR-UWP PRIVATE openbor-core windowsapp)
 set_target_properties(OpenBOR-UWP PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Release"
     VS_GLOBAL_WindowsAppContainer TRUE
     VS_GLOBAL_AppxPackage FALSE
     VS_GLOBAL_AppxPackageSigningEnabled FALSE

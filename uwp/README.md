@@ -32,7 +32,8 @@ No commercial game content or PAK is included.
 Workflow: `.github/workflows/uwp-msix.yml`. Pushes to `port/uwp-v7533`
 trigger it. See https://github.com/Cainareiss/openbor-uwp/actions.
 The Windows runner uses Visual Studio 2022, its UWP C++ tools and Windows SDK.
-The engine uses ClangCL for legacy C compatibility; SDL2 WinRT dependencies
+The engine uses ClangCL with Ninja for legacy C compatibility (Visual Studio's
+ClangCL UWP project toolset is unavailable on the runner); SDL2 WinRT dependencies
 use MSVC because SDL requires C++/CX. Linux is used to edit and orchestrate,
 not to pretend the Windows SDK is installed locally.
 

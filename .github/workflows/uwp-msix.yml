@@ -59,11 +59,19 @@ jobs:
         with:
           path: ~/AppData/Local/vcpkg/archives
           key: ${{ steps.dependency-cache.outputs.cache-primary-key }}
-      - name: Configure engine with ClangCL
+      - name: Activate x64 UWP SDK environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+          uwp: true
+      - name: Configure engine with ClangCL and Ninja
         run: |
           python uwp/generate_assets.py
           if ($LASTEXITCODE) { throw 'Asset generation failed' }
-          cmake -S uwp -B build-uwp -G 'Visual Studio 17 2022' -A x64 -T ClangCL `
+          cmake -S uwp -B build-uwp -G Ninja `
+            "-DCMAKE_C_COMPILER=$env:VS_INSTALL/VC/Tools/Llvm/x64/bin/clang-cl.exe" `
+            "-DCMAKE_CXX_COMPILER=$env:VS_INSTALL/VC/Tools/Llvm/x64/bin/clang-cl.exe" `
+            '-DCMAKE_BUILD_TYPE=Release' `
             '-DCMAKE_SYSTEM_NAME=WindowsStore' '-DCMAKE_SYSTEM_VERSION=10.0' `
             "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
             "-DVCPKG_INSTALLED_DIR=$env:GITHUB_WORKSPACE/uwp/vcpkg_installed" `
@@ -74,7 +82,7 @@ jobs:
           if ($LASTEXITCODE) { throw 'UWP configuration failed' }
       - name: Compile engine
         run: |
-          cmake --build build-uwp --config Release --parallel 4 -- /p:AppxPackage=false /p:AppxPackageSigningEnabled=false /bl:artifacts/build.binlog 2>&1 | Tee-Object artifacts/build.log
+          cmake --build build-uwp --parallel 4 2>&1 | Tee-Object artifacts/build.log
           if ($LASTEXITCODE) { throw 'Engine compilation failed; see build.log' }
       - name: Create and test-sign MSIX
         run: ./uwp/package.ps1
