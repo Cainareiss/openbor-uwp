@@ -19,3 +19,8 @@ tools/devkitpro/*
 !tools/devkitpro/devkitPro.7z
 engine/android/app/src/main/assets/bor.pak
 /openbor_vs
+/build-uwp/
+/uwp/Assets/
+/uwp/vcpkg_installed/
+/.ci/
+/artifacts/

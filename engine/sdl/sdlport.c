@@ -12,19 +12,26 @@
 #include "video.h"
 #include "menu.h"
 #include <time.h>
+#if UWP
+#include <SDL_main.h>
+#include "../uwp/uwp_filesystem.h"
+#else
 #include <unistd.h>
+#endif
 
 #undef usleep
 
 #ifdef DARWIN
 #include <CoreFoundation/CoreFoundation.h>
-#elif WIN
+#elif WIN && !UWP
 #undef main
 #endif
 
 char packfile[MAX_FILENAME_LEN] = {"bor.pak"};
 #if ANDROID
 #include <unistd.h>
+#endif
+#if ANDROID || UWP
 char rootDir[MAX_BUFFER_LEN] = {""};
 #endif
 char paksDir[MAX_FILENAME_LEN] = {"Paks"};
@@ -106,6 +113,18 @@ int main(int argc, char *argv[])
 
 	packfile_mode(0);
 
+#ifdef UWP
+	// UWP has no process-wide working directory. Keep all mutable data in
+	// LocalState and pass absolute paths to the existing OpenBOR file layer.
+	if(!uwp_init_paths(rootDir, sizeof(rootDir), paksDir, sizeof(paksDir),
+	                   savesDir, sizeof(savesDir), logsDir, sizeof(logsDir),
+	                   screenShotsDir, sizeof(screenShotsDir)))
+	{
+		fprintf(stderr, "OpenBOR UWP: unable to initialize LocalState paths.\n");
+		borExit(EXIT_FAILURE);
+	}
+#endif
+
 #ifdef ANDROID
     if(strstr(SDL_AndroidGetExternalStoragePath(), "org.openbor.engine"))
     {
@@ -128,7 +147,7 @@ int main(int argc, char *argv[])
         strcpy(screenShotsDir, SDL_AndroidGetExternalStoragePath());
         strcat(screenShotsDir, "/ScreenShots");
     }
-	dirExists(rootDir, 1);
+		dirExists(rootDir, 1);
     chdir(rootDir);
 #endif
 

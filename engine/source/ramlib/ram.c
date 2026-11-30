@@ -17,7 +17,9 @@
 /////////////////////////////////////////////////////////////////////////////
 // Libraries
 
-#ifdef WIN
+#if UWP
+#include "uwp_memory.h"
+#elif WIN
 #define _WIN32_WINNT 0x0500
 #include <windows.h>
 #include <psapi.h>
@@ -74,7 +76,11 @@ extern unsigned long start;
 
 u64 getFreeRam(int byte_size)
 {
-#if WIN
+#if UWP
+    u64 limit = uwp_memory_limit();
+    u64 used = uwp_memory_usage();
+    return byte_size > 0 && limit > used ? (limit - used) / byte_size : 0;
+#elif WIN
     MEMORYSTATUSEX stat;
     memset(&stat, 0, sizeof(MEMORYSTATUSEX));
     stat.dwLength = sizeof(MEMORYSTATUSEX);
@@ -128,7 +134,9 @@ u64 getFreeRam(int byte_size)
 
 void setSystemRam()
 {
-#if WIN
+#if UWP
+    systemRam = uwp_memory_limit();
+#elif WIN
     MEMORYSTATUSEX stat;
     memset(&stat, 0, sizeof(MEMORYSTATUSEX));
     stat.dwLength = sizeof(MEMORYSTATUSEX);
@@ -197,7 +205,9 @@ u64 getSystemRam(int byte_size)
 
 u64 getUsedRam(int byte_size)
 {
-#ifdef WIN
+#if UWP
+    return byte_size > 0 ? uwp_memory_usage() / byte_size : 0;
+#elif WIN
     PROCESS_MEMORY_COUNTERS pmc;
     memset(&pmc, 0, sizeof(PROCESS_MEMORY_COUNTERS));
     pmc.cb = sizeof(pmc);

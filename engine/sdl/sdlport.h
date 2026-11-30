@@ -14,7 +14,9 @@
 #include <stdarg.h>
 #include <stddef.h>
 #include <string.h>
+#if !UWP
 #include <unistd.h>
+#endif
 
 #include "globals.h"
 
@@ -31,7 +33,7 @@
 #define SKIP_CODE
 #endif
 
-#ifdef ANDROID
+#if ANDROID || UWP
 #define MAXTOUCHB 13
 #endif
 
@@ -45,6 +47,9 @@ void _usleep(u32 usec);
 void initSDL();
 #ifdef ANDROID
 char* AndroidRoot(char *relPath);
+extern char rootDir[MAX_BUFFER_LEN];
+#endif
+#ifdef UWP
 extern char rootDir[MAX_BUFFER_LEN];
 #endif
 void borExit(int reset);

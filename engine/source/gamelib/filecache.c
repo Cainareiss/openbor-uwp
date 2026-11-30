@@ -6,7 +6,9 @@
 
 #include <stdio.h>
 #include <string.h>
+#if !UWP
 #include <unistd.h>
+#endif
 #include "utils.h"
 #include "packfile.h"
 #include "filecache.h"

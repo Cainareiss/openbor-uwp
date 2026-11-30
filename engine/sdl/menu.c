@@ -5,7 +5,9 @@
  *
  * Copyright (c)  OpenBOR Team
  */
+#if !UWP
 #include <unistd.h>
+#endif
 #include "SDL.h"
 #include "sdlport.h"
 #include "video.h"

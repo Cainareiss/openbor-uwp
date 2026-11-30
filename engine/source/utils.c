@@ -25,7 +25,9 @@
 #endif
 
 #ifdef SDL
+#if !UWP
 #include <unistd.h>
+#endif
 #include "sdlport.h"
 #include "savepng.h"
 #endif
@@ -94,6 +96,13 @@ typedef void DIR;
 #define READ_LOGFILE(type)   type ? fopen(Alog, "rt") : fopen(Aslog, "rt")
 #define COPY_ROOT_PATH(buf, name) strncpy(buf, rootDir, strlen(rootDir)); strncat(buf, name, strlen(name)); strncat(buf, "/", 1);
 #define COPY_PAKS_PATH(buf, name) strncpy(buf, paksDir, strlen(paksDir)); strncat(buf, "/", 1); strncat(buf, name, strlen(name));
+#elif UWP
+#define CHECK_LOGFILE(type)  type ? fileExists(strcat(strcpy((char[ MAX_BUFFER_LEN ]){0}, logsDir), "/OpenBorLog.txt")) : fileExists(strcat(strcpy((char[ MAX_BUFFER_LEN ]){0}, logsDir), "/ScriptLog.txt"))
+#define OPEN_LOGFILE(type)   type ? fopen(strcat(strcpy((char[ MAX_BUFFER_LEN ]){0}, logsDir), "/OpenBorLog.txt"), "wt") : fopen(strcat(strcpy((char[ MAX_BUFFER_LEN ]){0}, logsDir), "/ScriptLog.txt"), "wt")
+#define APPEND_LOGFILE(type) type ? fopen(strcat(strcpy((char[ MAX_BUFFER_LEN ]){0}, logsDir), "/OpenBorLog.txt"), "at") : fopen(strcat(strcpy((char[ MAX_BUFFER_LEN ]){0}, logsDir), "/ScriptLog.txt"), "at")
+#define READ_LOGFILE(type)   type ? fopen(strcat(strcpy((char[ MAX_BUFFER_LEN ]){0}, logsDir), "/OpenBorLog.txt"), "rt") : fopen(strcat(strcpy((char[ MAX_BUFFER_LEN ]){0}, logsDir), "/ScriptLog.txt"), "rt")
+#define COPY_ROOT_PATH(buf, name) strcpy(buf, rootDir); strcat(buf, "/"); strcat(buf, name); strcat(buf, "/");
+#define COPY_PAKS_PATH(buf, name) strcpy(buf, paksDir); strcat(buf, "/"); strcat(buf, name);
 #else
 #define CHECK_LOGFILE(type)  type ? fileExists("./Logs/OpenBorLog.txt") : fileExists("./Logs/ScriptLog.txt")
 #define OPEN_LOGFILE(type)   type ? fopen("./Logs/OpenBorLog.txt", "wt") : fopen("./Logs/ScriptLog.txt", "wt")
