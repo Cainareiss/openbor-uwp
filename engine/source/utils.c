@@ -185,10 +185,9 @@ void getBasePath(char *newName, char *name, int type)
 #ifndef DC
 int dirExists(char *dname, int create)
 {
-    char realName[MAX_LABEL_LEN] = {""};
+    char *realName = dname;
     DIR	*fd1 = NULL;
     int  fd2 = -1;
-    strncpy(realName, dname, MAX_LABEL_LEN - 1);
     fd1 = opendir(realName);
     if(fd1 != NULL)
     {

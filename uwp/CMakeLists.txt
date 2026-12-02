@@ -27,10 +27,16 @@ foreach(subdir adpcmlib gamelib gfxlib openborscript pnglib preprocessorlib
 endforeach()
 target_compile_options(openbor-core PRIVATE "/FI${ENGINE}/uwp/uwp_compat.h")
 target_link_libraries(openbor-core PUBLIC SDL2::SDL2 PNG::PNG Vorbis::vorbisfile)
-add_executable(OpenBOR-UWP WIN32 uwp_entry.cpp uwp_memory.cpp Package.appxmanifest)
+find_package(ZLIB REQUIRED)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/font/atlas.z" FONT_HEX HEX)
+string(REGEX REPLACE "(..)" "0x\\1," FONT_BYTES "${FONT_HEX}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/generated/atlas.inc" "${FONT_BYTES}")
+add_executable(OpenBOR-UWP WIN32 uwp_entry.cpp uwp_memory.cpp launcher.cpp library.cpp pak_check.cpp Package.appxmanifest)
+target_include_directories(OpenBOR-UWP PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+target_compile_options(OpenBOR-UWP PRIVATE /utf-8)
 target_compile_definitions(OpenBOR-UWP PRIVATE SDL_MAIN_HANDLED NOMINMAX)
 target_include_directories(OpenBOR-UWP PRIVATE "${ENGINE}/uwp")
-target_link_libraries(OpenBOR-UWP PRIVATE openbor-core windowsapp)
+target_link_libraries(OpenBOR-UWP PRIVATE openbor-core windowsapp windowscodecs ZLIB::ZLIB)
 target_link_options(OpenBOR-UWP PRIVATE /APPCONTAINER)
 set_target_properties(OpenBOR-UWP PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Release"

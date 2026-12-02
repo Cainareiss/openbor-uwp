@@ -13,7 +13,9 @@
 
 static int join_path(char *dst, size_t dst_size, const char *base, const char *leaf)
 {
-    int written = snprintf(dst, dst_size, "%s/%s", base, leaf);
+    size_t length = strlen(base);
+    const char *sep = length && (base[length-1] == '/' || base[length-1] == '\\') ? "" : "/";
+    int written = snprintf(dst, dst_size, "%s%s%s", base, sep, leaf);
     return written >= 0 && (size_t)written < dst_size;
 }
 

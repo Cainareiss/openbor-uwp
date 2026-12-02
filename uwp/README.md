@@ -7,25 +7,23 @@ This is an unofficial port, not an OpenBOR Team release.
 
 ## Status
 
-The first Windows CI build is intended to identify remaining porting errors.
-Neither successful compilation nor a generated MSIX proves the engine works
-on an Xbox. No Xbox runtime test has been performed yet.
+The Xbox launcher is a widescreen SDL library with gamepad navigation, title artwork,
+USB import and archive diagnostics. The engine uses a Unicode path to the selected local PAK
+during both startup and cached reads. Xbox hardware validation is pending.
+WebM playback remains disabled. No game PAKs are bundled.
 
-Implemented initial infrastructure:
+## Jogar no Xbox
 
-- SDL2 WinRT entry point, x64 AppContainer target and Direct3D-capable SDL
-  renderer (the legacy OpenGL backend is disabled).
-- Local application data paths for Paks, Saves, Logs and ScreenShots.
-- Initial directory enumeration and CRT compatibility layer.
-- App memory budget through Windows.System.MemoryManager.
-- Pinned vcpkg dependency recipes for SDL2, PNG/zlib and Vorbis/Ogg.
-- Windows CI compilation, diagnostic logs, validated MSIX packaging and
-  disposable test signing. Packaging only runs after a successful link.
-
-Still pending: resolving errors exposed by CI; auditing all relative file
-paths; PAK import/USB access; suspend/resume; Xbox controller/menu/audio/save
-validation. WebM video playback is disabled in this first configuration.
-No commercial game content or PAK is included.
+- **Device Portal** — envie o arquivo de jogo extraído (extensão `.pak`) para
+  **LocalState/Paks** do aplicativo. Abra a biblioteca ou aperte **Y** para atualizar.
+  A pasta `Paks` da versão anterior também é pesquisada.
+- **USB** — coloque o PAK na raiz do dispositivo, em `Paks` ou em `OpenBOR/Paks`.
+  Pressione **X**, selecione o jogo e use **A** para copiar e verificar. Quando a biblioteca
+  local reaparecer, pressione **A** para jogar. A cópia exige espaço livre no console.
+- Use o direcional ou analógico esquerdo para navegar. No teclado, use as setas, Enter,
+  X e F5. A capa vem de `data/bgs/title.png`, `.gif` ou `.bmp` quando disponível.
+- O leitor do build 7533 suporta módulos OpenBOR com menos de 2 GiB. Compatibilidade
+  de scripts e recursos depende da versão de OpenBOR exigida pelo jogo.
 
 ## Automated build
 
@@ -48,11 +46,6 @@ the included public test certificate before sideloading. This is a test
 identity, not a Store certificate. A new disposable signing certificate is
 created on every run, so cross-build in-place updates are not guaranteed.
 Back up saves before reinstalling. Never distribute a private signing key.
-
-The current path provider uses SDL_GetPrefPath. Inspect its actual LocalState
-subdirectory through Device Portal; PAK import UI and USB access are pending.
-Do not treat this preview as playable until launch, PAK loading, audio,
-controller input and persistence have been tested on hardware.
 
 ## Local Windows reproduction
 

@@ -103,8 +103,8 @@ int SetVideoMode(int w, int h, int bpp, bool gl)
 	}
 	last_gl = gl;
 
+	if(texture) SDL_DestroyTexture(texture);
 	if(renderer) SDL_DestroyRenderer(renderer);
-	if(texture)  SDL_DestroyTexture(texture);
 	renderer = NULL;
 	texture = NULL;
 

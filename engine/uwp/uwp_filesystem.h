@@ -9,6 +9,9 @@
 
 #include <stddef.h>
 
+int uwp_choose_game(const char *legacy, char *pack, size_t capacity);
+int uwp_open_selected_pak(void);
+
 int uwp_init_paths(char *root, size_t root_size,
                    char *paks, size_t paks_size,
                    char *saves, size_t saves_size,

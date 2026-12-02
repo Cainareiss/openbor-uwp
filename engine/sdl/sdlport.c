@@ -156,6 +156,10 @@ int main(int argc, char *argv[])
 	dirExists(logsDir, 1);
 	dirExists(screenShotsDir, 1);
 
+#if UWP
+   if (!uwp_choose_game(paksDir, packfile, sizeof(packfile)))
+       borExit(0);
+#else
    // Test command line argument to launch MOD
    int romArg = 0;
    if(argc == 2) {
@@ -168,6 +172,7 @@ int main(int argc, char *argv[])
    if(!romArg) {
        Menu();
    }
+#endif
 
 #ifndef SKIP_CODE
 	getPakName(pakname, -1);

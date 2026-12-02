@@ -33,6 +33,12 @@
 #include "borendian.h"
 #include "stristr.h"
 #include "packfile.h"
+#if UWP
+#include "uwp_filesystem.h"
+#define OPEN_PAK(path, permission) uwp_open_selected_pak()
+#else
+#define OPEN_PAK(path, permission) open(path, O_RDONLY | O_BINARY, permission)
+#endif
 #include "filecache.h"
 #include "soundmix.h"
 #include "savedata.h"
@@ -533,7 +539,7 @@ int openPackfile(const char *filename, const char *packfilename)
 #endif
 
     // Try to open packfile
-    if((handle = open(packfilename, O_RDONLY | O_BINARY, file_permission)) == -1)
+    if((handle = OPEN_PAK(packfilename, file_permission)) == -1)
     {
 #ifdef VERBOSE
         printf ("perm err\n");
@@ -604,7 +610,11 @@ int openPackfile(const char *filename, const char *packfilename)
         pn.filestart = SwapLSB32(pn.filestart);
         pn.pns_len = SwapLSB32(pn.pns_len);
 
+        #if UWP
+        if(myfilenamecmp(filename, strlen(filename), pn.namebuf, strlen(pn.namebuf)) == 0)
+#else
         if(stricmp(filename, pn.namebuf) == 0)
+#endif
         {
             packhandle[h] = handle;
             packfilesize[h] = pn.filesize;
@@ -1288,7 +1298,7 @@ int pak_init()
     {
 #endif
 	int per = 666;
-        pakfd = open(packfile, O_RDONLY | O_BINARY, per);
+        pakfd = OPEN_PAK(packfile, per);
 
         if(pakfd < 0)
         {
@@ -1304,7 +1314,7 @@ int pak_init()
 
     // Is it a valid Packfile
     close(pakfd);
-    pakfd = open(packfile, O_RDONLY | O_BINARY, per);
+    pakfd = OPEN_PAK(packfile, per);
 
     // Read magic dword ("PACK")
     // Kratus (12-2022) Temporarily disabled the original "PACK" magic dword

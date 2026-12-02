@@ -23,6 +23,7 @@ if (!$dlls) { throw 'UWP runtime DLLs not found' }
 Copy-Item $dlls.FullName $stage
 Copy-Item "$PSScriptRoot/Assets" $stage -Recurse
 New-Item -ItemType Directory "$stage/Licenses" -Force | Out-Null
+Copy-Item "$PSScriptRoot/font/LICENSE.txt" "$stage/Licenses/DejaVu.txt"
 Copy-Item 'LICENSE' "$stage/Licenses/OpenBOR.txt"
 Get-ChildItem "$deps/share/*/copyright" | ForEach-Object {
     Copy-Item $_.FullName "$stage/Licenses/$($_.Directory.Name).txt"
