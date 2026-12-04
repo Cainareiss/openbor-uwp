@@ -447,15 +447,36 @@ const char* JoystickUnknownNames[JOY_NAME_SIZE] = {
 // Numbering order: buttons, then axes, then hats
 const char* PC_GetJoystickKeyName(int portnum, int keynum)
 {
-	int keycode = (portnum*JOY_MAX_INPUTS) + keynum;
 	int firstAxis = joysticks[portnum].NumButtons;
 	int firstHat = firstAxis + (2*joysticks[portnum].NumAxes);
 	int firstUnknown = firstHat + (4*joysticks[portnum].NumHats);
 
+
+#if UWP
+    // The caller copies each name immediately into the joystick's key table.
+    static char label[48];
+    const int input = keynum - 1;
+    if(input < 0) return "...";
+    if(input < firstAxis)
+        snprintf(label, sizeof(label), "J%d Bot\363n %d", portnum + 1, keynum);
+    else if(input < firstHat)
+        snprintf(label, sizeof(label), "J%d Eje %d %c", portnum + 1,
+                 (input - firstAxis) / 2 + 1, (input - firstAxis) % 2 ? '+' : '-');
+    else if(input < firstUnknown)
+    {
+        static const char *directions[] = {"Arriba", "Derecha", "Abajo", "Izquierda"};
+        snprintf(label, sizeof(label), "J%d Cruceta %d %s", portnum + 1,
+                 (input - firstHat) / 4 + 1, directions[(input - firstHat) % 4]);
+    }
+    else snprintf(label, sizeof(label), "J%d Entrada %d", portnum + 1, input - firstUnknown + 1);
+    return label;
+#else
+    int keycode = (portnum*JOY_MAX_INPUTS) + keynum;
 	     if (keynum < firstAxis+1)            return JoystickButtonNames[keycode];
 	else if (keynum < firstHat+1)             return JoystickAxisNames[keycode-firstAxis];
 	else if (keynum < firstUnknown+1)         return JoystickHatNames[keycode-firstHat];
 	else                                      return JoystickUnknownNames[keycode-firstUnknown];
+#endif
 }
 
 #ifdef OPENDINGUX
@@ -481,6 +502,8 @@ char* JOY_GetKeyName(int keycode)
 {
 #ifdef OPENDINGUX
 	return OPENDINGUX_GetKeyName(keycode);
+#elif UWP
+	return Tr((char*)SDL_GetScancodeName(keycode));
 #elif ANDROID || DARWIN || SDL2
 	return (char*)SDL_GetScancodeName(keycode);
 #else

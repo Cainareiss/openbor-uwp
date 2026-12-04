@@ -223,3 +223,62 @@ HP, MP:	PV, PM:
 32-Bit ScanLines TV	32 bits Líneas de TV
 32-Bit TV 2x	32 bits TV 2x
 32-Bit Dot Matrix	32 bits Matriz de puntos
+Up	Arriba
+Down	Abajo
+Left	Izquierda
+Right	Derecha
+Return	Intro
+Escape	Escape
+Backspace	Retroceso
+Tab	Tabulador
+Space	Espacio
+CapsLock	Bloq Mayús
+PrintScreen	Impr Pant
+ScrollLock	Bloq Despl
+Insert	Insertar
+Home	Inicio
+PageUp	Re Pág
+Delete	Suprimir
+End	Fin
+PageDown	Av Pág
+Numlock	Bloq Num
+Left Ctrl	Ctrl izq.
+Right Ctrl	Ctrl der.
+Left Shift	Mayús izq.
+Right Shift	Mayús der.
+Left Alt	Alt izq.
+Right Alt	Alt der.
+Left GUI	Windows izq.
+Right GUI	Windows der.
+Application	Menú contextual
+Menu	Menú
+Power	Encendido
+Execute	Ejecutar
+Help	Ayuda
+Select	Seleccionar
+Stop	Detener
+Again	Repetir
+Undo	Deshacer
+Cut	Cortar
+Copy	Copiar
+Paste	Pegar
+Find	Buscar
+Mute	Silenciar
+VolumeUp	Subir volumen
+VolumeDown	Bajar volumen
+Keypad +	Tecl. num. +
+Keypad -	Tecl. num. -
+Keypad *	Tecl. num. *
+Keypad /	Tecl. num. /
+Keypad .	Tecl. num. .
+Keypad 0	Tecl. num. 0
+Keypad 1	Tecl. num. 1
+Keypad 2	Tecl. num. 2
+Keypad 3	Tecl. num. 3
+Keypad 4	Tecl. num. 4
+Keypad 5	Tecl. num. 5
+Keypad 6	Tecl. num. 6
+Keypad 7	Tecl. num. 7
+Keypad 8	Tecl. num. 8
+Keypad 9	Tecl. num. 9
+Keypad Enter	Intro num.

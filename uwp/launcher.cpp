@@ -181,8 +181,8 @@ void draw(Screen& s, const std::vector<Game>& games,int cursor,bool usb,
     if (games.empty()) {
         s.box(64,254,660,260,card);
         s.text(busy ? "Cargando..." : usb ? "Sin archivos PAK en el USB" : "Biblioteca vacía",92,286,31,white);
-        s.text(usb ? "Guarda los juegos en la carpeta Paks del USB." : "Importa tus archivos .pak desde un USB",92,367,23,soft,596);
-        s.text(usb ? "Después, pulsa Y para actualizar." : "o usa Device Portal para enviarlos a LocalState/Paks.",92,407,21,soft,596);
+        s.text(usb ? "Guarda los .pak en la carpeta Paks del USB." : "Importa tus archivos .pak desde un USB",92,367,23,soft,596);
+        s.text(usb ? "Después, pulsa Y para actualizar." : "o usa Device Portal: LocalState/Paks.",92,407,21,soft,596);
     }
     for(int i=first;i<static_cast<int>(games.size()) && i<first+4;++i) {
         bool focus=i==cursor; int y=252+(i-first)*75;
@@ -204,6 +204,7 @@ void draw(Screen& s, const std::vector<Game>& games,int cursor,bool usb,
     prompt(64,"A",usb ? "Importar" : "Jugar",lime);
     prompt(306,"X",usb ? "Mis juegos" : "Abrir USB",{131,192,235,255});
     prompt(625,"Y","Actualizar",{242,200,112,255});
+    if(usb) prompt(948,"B","Volver",{240,146,128,255});
     SDL_RenderPresent(s.r);
 }
 

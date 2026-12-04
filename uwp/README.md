@@ -1,67 +1,38 @@
-# OpenBOR UWP / Xbox — experimental port
+# OpenBOR UWP para Xbox
 
-Based on the latest official stable release, OpenBOR 4.0 build 7533,
-tag `v7533` (`5c8261444de6b61f8e2ce6e79e3d86a2949e55bd`). The fork's
-`master` preserves upstream; development happens on `port/uwp-v7533`.
-This is an unofficial port, not an OpenBOR Team release.
+Adaptación no oficial de OpenBOR 4.0, versión 7533. El desarrollo de Xbox está en la rama `port/uwp-v7533`. La rama `master` conserva la versión original. La biblioteca y los menús del motor están en español. Cada juego aporta sus propios gráficos, fuentes y textos.
 
-## Status
+## Instalar en Xbox
 
-The Xbox launcher is a widescreen SDL library with gamepad navigation, title artwork,
-USB import and archive diagnostics. The engine uses a Unicode path to the selected local PAK
-during both startup and cached reads. Xbox hardware validation is pending.
-WebM playback remains disabled. No game PAKs are bundled.
+Abre Device Portal con la consola en modo desarrollador e instala el archivo MSIX x64. Si solicita Microsoft.VCLibs, agrega el archivo de `Dependencies/x64` del paquete de descarga. Cada compilación se firma con un certificado de desarrollo nuevo. Si necesitas reinstalar la aplicación, guarda antes una copia de tus partidas. En Windows puedes usar el certificado público incluido para confiar en el paquete de prueba.
 
-## Jogar no Xbox
+## Añadir juegos
 
-- **Device Portal** — envie o arquivo de jogo extraído (extensão `.pak`) para
-  **LocalState/Paks** do aplicativo. Abra a biblioteca ou aperte **Y** para atualizar.
-  A pasta `Paks` da versão anterior também é pesquisada.
-- **USB** — coloque o PAK na raiz do dispositivo, em `Paks` ou em `OpenBOR/Paks`.
-  Pressione **X**, selecione o jogo e use **A** para copiar e verificar. Quando a biblioteca
-  local reaparecer, pressione **A** para jogar. A cópia exige espaço livre no console.
-- Use o direcional ou analógico esquerdo para navegar. No teclado, use as setas, Enter,
-  X e F5. A capa vem de `data/bgs/title.png`, `.gif` ou `.bmp` quando disponível.
-- O leitor do build 7533 suporta módulos OpenBOR com menos de 2 GiB. Compatibilidade
-  de scripts e recursos depende da versão de OpenBOR exigida pelo jogo.
+- **Desde Device Portal.** Sube el archivo `.pak` a `LocalState/Paks` y pulsa **Y** en la biblioteca para actualizar. También se busca en la carpeta `Paks` de la versión anterior.
+- **Desde un USB.** Coloca el archivo `.pak` en la raíz del dispositivo, en `Paks` o en `OpenBOR/Paks`. Pulsa **X** para abrir el USB y **A** para importar el archivo seleccionado. Cuando vuelvas a «Mis juegos», pulsa **A** para jugar. **B** regresa del USB a la biblioteca.
+- Extrae el archivo `.pak` si viene dentro de un ZIP o 7z. El lector admite módulos de menos de 2 GiB. Los scripts y recursos deben ser compatibles con OpenBOR 7533. Los juegos se añaden por separado. La reproducción WebM está desactivada.
 
-## Imagem e controle durante o jogo
+## Pantalla y controles
 
-O jogo usa a saída inteira do renderizador da TV. A proporção do módulo é
-preservada por padrão. A opção de esticar a imagem nas configurações de vídeo
-preenche também as laterais. A resolução interna continua sendo a do módulo.
+El juego se amplía hasta ocupar la pantalla del televisor manteniendo su proporción. Para estirarlo hasta los bordes, abre las opciones de vídeo del motor y elige «Ajustar a la pantalla».
 
-A biblioteca e o motor compartilham a leitura dos controles. O direcional e o
-analógico esquerdo movem, X ataca, A pula, B usa o especial e Menu inicia ou
-pausa. Y, LB e RB acionam os ataques adicionais quando o módulo os oferece.
-View funciona como Esc. O menu de controles permite reconfigurar os botões.
+| Control | Biblioteca | Durante la partida |
+| --- | --- | --- |
+| Cruceta o palanca izquierda | Seleccionar juego | Moverse |
+| A | Jugar o importar | Saltar |
+| B | Volver desde el USB | Especial |
+| X | Cambiar entre la biblioteca y el USB | Atacar |
+| Y | Actualizar | Ataque adicional |
+| LB y RB | | Ataques adicionales |
+| Menú | | Iniciar o pausar |
+| Vista | | Equivale a Esc |
 
-## Automated build
+Los ataques dependen del módulo. Puedes cambiar las asignaciones desde «Controles». Con teclado, usa las flechas, Intro, X y F5 en la biblioteca. Las portadas se leen de `data/bgs/title.png`, `.gif` o `.bmp` del juego.
 
-Workflow: `.github/workflows/uwp-msix.yml`. Pushes to `port/uwp-v7533`
-trigger it. See https://github.com/Cainareiss/openbor-uwp/actions.
-The Windows runner uses Visual Studio 2022, its UWP C++ tools and Windows SDK.
-The engine uses ClangCL with Ninja for legacy C compatibility (Visual Studio's
-ClangCL UWP project toolset is unavailable on the runner); SDL2 WinRT dependencies
-use MSVC because SDL requires C++/CX. Linux is used to edit and orchestrate,
-not to pretend the Windows SDK is installed locally.
+## Compilar
 
-The diagnostic artifact is uploaded even on failure. The MSIX artifact is
-only uploaded if compilation, packaging and signature verification succeed.
+Los cambios en la rama del port activan [GitHub Actions](https://github.com/Cainareiss/openbor-uwp/actions). El flujo de trabajo `.github/workflows/uwp-msix.yml` fija las versiones de las herramientas y dependencias. Compila el motor con ClangCL y Ninja en Windows Server 2022 y compila SDL2 WinRT con MSVC para C++/CX. Publica los diagnósticos de compilación y, tras verificar la firma, el paquete instalable.
 
-## Testing a successful artifact
+Para reproducir la compilación en Windows, instala las herramientas C++ para UWP de Visual Studio 2022 y el SDK de Windows. Sigue los comandos del flujo de trabajo, incluida la revisión de vcpkg y el archivo `uwp/triplets/x64-openbor-uwp.cmake`. Ejecuta `python uwp/generate_assets.py` antes de configurar CMake y `pwsh -File uwp/package.ps1` después de compilar en Release.
 
-Use an Xbox in Developer Mode, upload the MSIX through Device Portal and
-provide the included x64 VCLibs dependency when needed. On Windows, trust
-the included public test certificate before sideloading. This is a test
-identity, not a Store certificate. A new disposable signing certificate is
-created on every run, so cross-build in-place updates are not guaranteed.
-Back up saves before reinstalling. Never distribute a private signing key.
-
-## Local Windows reproduction
-
-Reproduce the exact commands from the workflow, using its pinned vcpkg commit
-and `uwp/triplets/x64-openbor-uwp.cmake`. Run `python uwp/generate_assets.py`
-before configuring and `pwsh -File uwp/package.ps1` after linking Release.
-Both steps fail instead of emitting a placeholder MSIX when prerequisites
-are absent.
+[Versión original v7533](https://github.com/DCurrent/openbor/releases/tag/v7533)
