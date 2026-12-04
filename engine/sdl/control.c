@@ -16,6 +16,13 @@
 #include "joysticks.h"
 #include "openbor.h"
 
+#if UWP
+#include "uwp_gamepads.h"
+static int lastpad;
+static int flag_to_index(u64 flag);
+static void sync_uwp_joysticks(void);
+#endif
+
 #define T_AXIS 7000
 
 #ifdef ANDROID
@@ -49,6 +56,9 @@ void getPads(Uint8* keystate, Uint8* keystate_def)
 {
 	int i, j, x, axis;
 	SDL_Event ev;
+#if UWP
+    lastjoy = 0;
+#endif
 	while(SDL_PollEvent(&ev))
 	{
 		switch(ev.type)
@@ -243,6 +253,12 @@ void getPads(Uint8* keystate, Uint8* keystate_def)
 				break;
 
             // PLUG AND PLAY
+#if UWP
+            case SDL_JOYDEVICEADDED:
+            case SDL_JOYDEVICEREMOVED:
+                if (usejoy) sync_uwp_joysticks();
+                break;
+#else
             case SDL_JOYDEVICEADDED:
                 if (ev.jdevice.which < JOY_LIST_TOTAL)
                 {
@@ -275,13 +291,25 @@ void getPads(Uint8* keystate, Uint8* keystate_def)
                 }
                 break;
 
+#endif
             default:
                 break;
 		}
 
 	}
 
-	if(joysticks[0].Type != JOY_TYPE_GAMEPARK)
+#if UWP
+    uwp_pads_poll();
+    lastpad = 0;
+    for (i=0; i<UWP_PAD_SLOTS; ++i) {
+        uint32_t down = uwp_pad_pressed(i);
+        if (down) {
+            lastpad = UWP_PAD_KEY_BASE + i*PAD_BUTTON_COUNT + flag_to_index(down);
+            break;
+        }
+    }
+#endif
+    if(joysticks[0].Type != JOY_TYPE_GAMEPARK)
 	{
 		// new PC joystick code - forget about SDL joystick events, just do a state check
 		SDL_JoystickUpdate();
@@ -429,11 +457,11 @@ void joystick_scan(int scan)
 /*
 Open a single joystick
 */
-void open_joystick(int i)
+static void open_device(int i, int device)
 {
     int j;
 
-    if ( ( joystick[i] = SDL_JoystickOpen(i) ) == NULL )
+    if ( ( joystick[i] = SDL_JoystickOpen(device) ) == NULL )
     {
        printf("\nWarning: Unable to initialize joystick in port: %d! SDL Error: %s\n", i, SDL_GetError());
        return;
@@ -442,7 +470,8 @@ void open_joystick(int i)
     joysticks[i].NumAxes = SDL_JoystickNumAxes(joystick[i]);
     joysticks[i].NumButtons = SDL_JoystickNumButtons(joystick[i]);
 
-    strcpy(joysticks[i].Name, SDL_JoystickName(i));
+    const char *name = SDL_JoystickName(i);
+    snprintf(joysticks[i].Name, sizeof(joysticks[i].Name), "%s", name ? name : "Gamepad");
 
     joystick_haptic[i] = SDL_HapticOpenFromJoystick(joystick[i]);
     if (joystick_haptic[i] != NULL)
@@ -472,6 +501,27 @@ void open_joystick(int i)
     return;
 }
 
+void open_joystick(int i) { open_device(i, i); }
+
+#if UWP
+// SDL device indices shift on removal. Bind legacy raw mappings to a stable player slot.
+static void sync_uwp_joysticks(void)
+{
+    for (int slot=0; slot<JOY_LIST_TOTAL; ++slot)
+        if (joystick[slot] && !SDL_JoystickGetAttached(joystick[slot])) close_joystick(slot);
+    int count = SDL_NumJoysticks();
+    for (int device=0; device<count; ++device) {
+        SDL_JoystickID id = SDL_JoystickGetDeviceInstanceID(device);
+        int free_slot = -1, known = 0;
+        for (int slot=0; slot<JOY_LIST_TOTAL; ++slot) {
+            if (!joystick[slot]) { if (free_slot < 0) free_slot = slot; }
+            else if (SDL_JoystickInstanceID(joystick[slot]) == id) known = 1;
+        }
+        if (!known && free_slot >= 0 && id >= 0) open_device(free_slot, device);
+    }
+}
+#endif
+
 void reset_joystick_map(int i)
 {
 	memset(joysticks[i].Name,0,sizeof(joysticks[i].Name));
@@ -494,7 +544,12 @@ destroy all SDL Joystick data.
 void control_exit()
 {
 	int i;
-	for(i = 0; i < numjoy; i++)
+#if UWP
+    uwp_pads_close();
+    for(i = 0; i < JOY_LIST_TOTAL; i++)
+#else
+    for(i = 0; i < numjoy; i++)
+#endif
     {
 		close_joystick(i);
 	}
@@ -506,8 +561,8 @@ Reset single joystick
 */
 void close_joystick(int i)
 {
-	if(joystick[i] != NULL) SDL_JoystickClose(joystick[i]);
 	if(joystick_haptic[i] != NULL) SDL_HapticClose(joystick_haptic[i]);
+	if(joystick[i] != NULL) SDL_JoystickClose(joystick[i]);
 	joystick[i] = NULL;
 	joystick_haptic[i] = NULL;
 	reset_joystick_map(i);
@@ -527,7 +582,15 @@ void control_init(int joy_enable)
 	usejoy = joy_enable;
 #endif
 
-	//memset(joysticks, 0, sizeof(s_joysticks) * JOY_LIST_TOTAL);
+#if UWP
+    static int first_init = 1;
+    if (first_init) {
+        savedata.usejoy = usejoy = 1;
+        first_init = 0;
+    }
+    if (usejoy) sync_uwp_joysticks();
+#else
+    //memset(joysticks, 0, sizeof(s_joysticks) * JOY_LIST_TOTAL);
 	for(i = 0; i < JOY_LIST_TOTAL; i++)
 	{
         joystick[i] = NULL;
@@ -535,6 +598,7 @@ void control_init(int joy_enable)
 		reset_joystick_map(i);
 	}
 	joystick_scan(usejoy);
+#endif
 
 #ifdef ANDROID
 	for(i = 0; i < MAX_POINTERS; i++)
@@ -557,6 +621,10 @@ void set_default_joystick_keynames(int i)
 
 char *control_getkeyname(unsigned int keycode)
 {
+#if UWP
+    const char *label = uwp_pad_keyname(keycode);
+    if (label) return (char *)label;
+#endif
 	int i;
 	for(i = 0; i < JOY_LIST_TOTAL; i++)
 	{
@@ -893,7 +961,10 @@ int control_scankey()
 
 	k = keyboard_getlastkey();
 	j = lastjoy;
-	lastjoy = 0;
+    lastjoy = 0;
+#if UWP
+    if (lastpad) { int code = lastpad; lastpad=0; return code; }
+#endif
 
 #if 0
 		 if(joysticks[0].Data) j = 1 + 0 * JOY_MAX_INPUTS + flag_to_index(joysticks[0].Data);
@@ -912,6 +983,39 @@ int control_scankey()
 	ready = (!k || !j);
 	return 0;
 }
+
+#if UWP
+static u64 xbox_actions(int player, const int *settings)
+{
+    static const int buttons[] = {
+        [SDID_MOVEUP]=PAD_UP, [SDID_MOVEDOWN]=PAD_DOWN, [SDID_MOVELEFT]=PAD_LEFT,
+        [SDID_MOVERIGHT]=PAD_RIGHT, [SDID_ATTACK]=PAD_X, [SDID_ATTACK2]=PAD_Y,
+        [SDID_ATTACK3]=PAD_LB, [SDID_ATTACK4]=PAD_RB, [SDID_JUMP]=PAD_A,
+        [SDID_SPECIAL]=PAD_B, [SDID_START]=PAD_MENU, [SDID_SCREENSHOT]=-1, [SDID_ESC]=PAD_VIEW
+    };
+    uint32_t claimed = 0;
+    u64 flags = 0;
+    int legacy = 0;
+    for (int a=0; a<=SDID_ESC; ++a) {
+        int key=settings[a];
+        if (key>JOY_LIST_FIRST && key<=JOY_LIST_LAST) legacy=1;
+        if (key<UWP_PAD_KEY_BASE || key>=UWP_PAD_KEY_BASE+UWP_PAD_SLOTS*PAD_BUTTON_COUNT) continue;
+        int index=key-UWP_PAD_KEY_BASE;
+        int slot=index/PAD_BUTTON_COUNT;
+        uint32_t bit=1u<<(index%PAD_BUTTON_COUNT);
+        if (slot==player) claimed |= bit;
+        if (uwp_pad_held(slot)&bit) flags |= (u64)1<<a;
+    }
+    uint32_t available=uwp_pad_held(player) & ~claimed;
+    for (int a=0; a<=SDID_ESC; ++a) {
+        int key=settings[a];
+        if (legacy && a!=SDID_ESC) continue;
+        if (key>=UWP_PAD_KEY_BASE && key<UWP_PAD_KEY_BASE+UWP_PAD_SLOTS*PAD_BUTTON_COUNT) continue;
+        if (buttons[a]>=0 && (available & (1u<<buttons[a]))) flags |= (u64)1<<a;
+    }
+    return flags;
+}
+#endif
 
 void control_update(s_playercontrols ** playercontrols, int numplayers)
 {
@@ -935,7 +1039,7 @@ void control_update(s_playercontrols ** playercontrols, int numplayers)
 		{
 			t = pcontrols->settings[i];
 			if(t >= SDLK_FIRST && t < SDLK_LAST){
-                if(keystate[t]) k |= (1<<i);
+                if(keystate[t]) k |= ((u64)1<<i);
 			}
 		}
 
@@ -947,23 +1051,26 @@ void control_update(s_playercontrols ** playercontrols, int numplayers)
             {
                 t = default_control.settings[i];
                 if(t >= SDLK_FIRST && t < SDLK_LAST){
-                    if(keystate_def[t]) k |= (1<<i);
+                    if(keystate_def[t]) k |= ((u64)1<<i);
                 }
             }
         }
 
 		if(usejoy)
 		{
+#if UWP
+            k |= xbox_actions(player, pcontrols->settings);
+#endif
 			for(i = 0; i < JOY_MAX_INPUTS; i++)
 			{
 				t = pcontrols->settings[i];
-				if(t >= JOY_LIST_FIRST && t <= JOY_LIST_LAST)
+				if(t > JOY_LIST_FIRST && t <= JOY_LIST_LAST)
 				{
 					int portnum = (t-JOY_LIST_FIRST-1) / JOY_MAX_INPUTS;
 					int shiftby = (t-JOY_LIST_FIRST-1) % JOY_MAX_INPUTS;
 					if(portnum >= 0 && portnum <= JOY_LIST_TOTAL-1)
 					{
-						if((joysticks[portnum].Data >> shiftby) & 1) k |= (1<<i);
+						if((joysticks[portnum].Data >> shiftby) & 1) k |= ((u64)1<<i);
 					}
 				}
 			}

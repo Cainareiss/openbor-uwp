@@ -1,4 +1,5 @@
 #include "library.hpp"
+#include "uwp_gamepads.h"
 #include <SDL.h>
 #include <zlib.h>
 #include <algorithm>
@@ -21,6 +22,9 @@ constexpr SDL_Color ink{13,19,27,255}, card{28,39,52,255}, soft{166,184,192,255}
 constexpr unsigned char atlas[] = {
 #include "atlas.inc"
 };
+constexpr unsigned char logo_bytes[] = {
+#include "mark.inc"
+};
 constexpr int widths[] = {
 #include "font/widths.inc"
 };
@@ -29,7 +33,8 @@ struct Screen {
     SDL_Renderer* r;
     SDL_Texture* cover = nullptr;
     SDL_Texture* font = nullptr;
-    ~Screen() { SDL_DestroyTexture(cover); SDL_DestroyTexture(font); SDL_DestroyRenderer(r); }
+    SDL_Texture* logo = nullptr;
+    ~Screen() { SDL_DestroyTexture(logo); SDL_DestroyTexture(cover); SDL_DestroyTexture(font); SDL_DestroyRenderer(r); }
     bool init() {
         if (!r || SDL_RenderSetLogicalSize(r, 1280, 720) != 0) return false;
         std::vector<unsigned char> alpha(640 * 616);
@@ -44,6 +49,12 @@ struct Screen {
         }
         font = SDL_CreateTextureFromSurface(r, surface);
         SDL_FreeSurface(surface);
+        std::vector<unsigned char> rgba(320*320*4);
+        size=static_cast<uLongf>(rgba.size());
+        if(uncompress(rgba.data(), &size, logo_bytes, sizeof(logo_bytes))!=Z_OK || size!=rgba.size()) return false;
+        logo=SDL_CreateTexture(r,SDL_PIXELFORMAT_RGBA32,SDL_TEXTUREACCESS_STATIC,320,320);
+        if(!logo || SDL_UpdateTexture(logo,nullptr,rgba.data(),320*4)!=0) return false;
+        SDL_SetTextureBlendMode(logo,SDL_BLENDMODE_BLEND);
         return font != nullptr;
     }
     void color(SDL_Color c) { SDL_SetRenderDrawColor(r,c.r,c.g,c.b,255); }
@@ -114,33 +125,9 @@ struct Screen {
         }
         SDL_RenderSetClipRect(r,nullptr);
     }
-    void emblem(int x,int y,int size,SDL_Color c) {
-        // Three ascending cabinet stripes, also used in the selection artwork.
-        color(c);
-        for(int bar=0;bar<3;++bar)
-            for(int row=0;row<size;++row)
-                SDL_RenderDrawLine(r,x+bar*size+size-row/2,y+row,
-                                   x+bar*size+size*3/2-row/2,y+row);
-    }
+
 };
 enum class Action { none,up,down,accept,source,refresh,back };
-struct Pads {
-    std::vector<SDL_GameController*> pads;
-    ~Pads() { for(auto p:pads) SDL_GameControllerClose(p); }
-    void add(int device) {
-        if(!SDL_IsGameController(device)) return;
-        auto p=SDL_GameControllerOpen(device);
-        if(!p) return;
-        if(std::find(pads.begin(),pads.end(),p)==pads.end()) pads.push_back(p);
-        else SDL_GameControllerClose(p);
-    }
-    void remove(SDL_JoystickID id) {
-        for(auto it=pads.begin();it!=pads.end();++it)
-            if(SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(*it))==id) {
-                SDL_GameControllerClose(*it); pads.erase(it); break;
-            }
-    }
-};
 Action key(SDL_Keycode k) {
     switch(k) {
         case SDLK_UP:return Action::up; case SDLK_DOWN:return Action::down;
@@ -151,23 +138,25 @@ Action key(SDL_Keycode k) {
         default:return Action::none;
     }
 }
-Action button(Uint8 b) {
-    switch(b) {
-        case SDL_CONTROLLER_BUTTON_DPAD_UP:return Action::up;
-        case SDL_CONTROLLER_BUTTON_DPAD_DOWN:return Action::down;
-        case SDL_CONTROLLER_BUTTON_A:return Action::accept;
-        case SDL_CONTROLLER_BUTTON_B:return Action::back;
-        case SDL_CONTROLLER_BUTTON_X:return Action::source;
-        case SDL_CONTROLLER_BUTTON_Y:return Action::refresh;
-        default:return Action::none;
-    }
+Action pad_action() {
+    uwp_pads_poll();
+    uint32_t edges=0;
+    for(int i=0;i<UWP_PAD_SLOTS;++i) edges|=uwp_pad_pressed(i);
+    if(edges & (1u<<PAD_A)) return Action::accept;
+    if(edges & (1u<<PAD_B)) return Action::back;
+    if(edges & (1u<<PAD_X)) return Action::source;
+    if(edges & (1u<<PAD_Y)) return Action::refresh;
+    if(edges & (1u<<PAD_UP)) return Action::up;
+    if(edges & (1u<<PAD_DOWN)) return Action::down;
+    return Action::none;
 }
 
 void draw(Screen& s, const std::vector<Game>& games,int cursor,bool usb,
           const std::string& status,bool error,bool busy)
 {
     s.color(ink); SDL_RenderClear(s.r);
-    s.emblem(59,50,16,lime); s.text("OpenBOR",128,38,33,white);
+    SDL_Rect mark{62,19,76,76};
+    SDL_RenderCopy(s.r,s.logo,nullptr,&mark); s.text("OpenBOR",149,38,33,white);
     s.text("ARCADE  /  BIBLIOTECA",954,52,16,soft);
     s.box(64,103,1152,2,edge);
     s.text(usb ? "Importar do USB" : "Meus jogos",62,127,49,white);
@@ -222,11 +211,8 @@ extern "C" int uwp_choose_game(const char* legacy,char* pack,size_t capacity)
     if(!renderer) renderer=SDL_CreateRenderer(window,-1,0);
     Screen screen{renderer};
     if(!screen.init()) return 0;
-    SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER);
-    Pads pads;
-    for(int i=0;i<SDL_NumJoysticks();++i) pads.add(i);
     bool usb=false,error=false,preparing=false;
-    int cursor=0,axis=0;
+    int cursor=0;
     std::vector<Game> games;
     std::string status;
     std::wstring preferred;
@@ -278,38 +264,33 @@ extern "C" int uwp_choose_game(const char* legacy,char* pack,size_t capacity)
             requested=candidate; preview=std::async(std::launch::async,load_cover,requested);
         }
         draw(screen,games,cursor,usb,status,error,job.valid());
+        SDL_PumpEvents();
+        Action a=pad_action();
         SDL_Event event;
-        if(!SDL_WaitEventTimeout(&event,45)) continue;
-        do {
-            Action a=Action::none;
+        while(SDL_PollEvent(&event)) {
             if(event.type==SDL_QUIT) return 0;
-            if(event.type==SDL_CONTROLLERDEVICEADDED) pads.add(event.cdevice.which);
-            if(event.type==SDL_CONTROLLERDEVICEREMOVED) pads.remove(event.cdevice.which);
-            if(event.type==SDL_KEYDOWN && (!event.key.repeat || event.key.keysym.sym==SDLK_UP || event.key.keysym.sym==SDLK_DOWN))
-                a=key(event.key.keysym.sym);
-            if(event.type==SDL_CONTROLLERBUTTONDOWN) a=button(event.cbutton.button);
-            if(event.type==SDL_CONTROLLERAXISMOTION && event.caxis.axis==SDL_CONTROLLER_AXIS_LEFTY) {
-                int next=event.caxis.value < -18000 ? -1 : event.caxis.value > 18000 ? 1 : 0;
-                if(next!=axis && next) a=next<0 ? Action::up : Action::down;
-                axis=next;
+            if(event.type==SDL_KEYDOWN && (!event.key.repeat || event.key.keysym.sym==SDLK_UP || event.key.keysym.sym==SDLK_DOWN)) {
+                auto pressed=key(event.key.keysym.sym);
+                if(pressed!=Action::none) a=pressed;
             }
-            if(job.valid()) continue;
-            if(a==Action::back && !usb) return 0;
-            if(a==Action::source || (a==Action::back && usb)) { usb=!usb; scan(); }
-            else if(a==Action::refresh) {
-                if(!games.empty()) preferred=games[cursor].path;
-                scan();
-            } else if(!games.empty()) {
-                if(a==Action::up || a==Action::down) {
-                    cursor=std::clamp(cursor+(a==Action::up?-1:1),0,static_cast<int>(games.size())-1);
-                    status.clear(); error=false;
-                }
-                if(a==Action::accept) {
-                    status=usb ? "Copiando e verificando o PAK..." : "Verificando o PAK...";
-                    error=false; preparing=true;
-                    job=std::async(std::launch::async,prepare_game,games[cursor],usb);
-                }
+        }
+        if(job.valid()) continue;
+        if(a==Action::back && !usb) return 0;
+        if(a==Action::source || (a==Action::back && usb)) { usb=!usb; scan(); }
+        else if(a==Action::refresh) {
+            if(!games.empty()) preferred=games[cursor].path;
+            scan();
+        } else if(!games.empty()) {
+            if(a==Action::up || a==Action::down) {
+                cursor=std::clamp(cursor+(a==Action::up?-1:1),0,static_cast<int>(games.size())-1);
+                status.clear(); error=false;
             }
-        } while(SDL_PollEvent(&event));
+            if(a==Action::accept) {
+                status=usb ? "Copiando e verificando o PAK..." : "Verificando o PAK...";
+                error=false; preparing=true;
+                job=std::async(std::launch::async,prepare_game,games[cursor],usb);
+            }
+        }
+        SDL_Delay(8);
     }
 }

@@ -25,6 +25,17 @@ WebM playback remains disabled. No game PAKs are bundled.
 - O leitor do build 7533 suporta módulos OpenBOR com menos de 2 GiB. Compatibilidade
   de scripts e recursos depende da versão de OpenBOR exigida pelo jogo.
 
+## Imagem e controle durante o jogo
+
+O jogo usa a saída inteira do renderizador da TV. A proporção do módulo é
+preservada por padrão. A opção de esticar a imagem nas configurações de vídeo
+preenche também as laterais. A resolução interna continua sendo a do módulo.
+
+A biblioteca e o motor compartilham a leitura dos controles. O direcional e o
+analógico esquerdo movem, X ataca, A pula, B usa o especial e Menu inicia ou
+pausa. Y, LB e RB acionam os ataques adicionais quando o módulo os oferece.
+View funciona como Esc. O menu de controles permite reconfigurar os botões.
+
 ## Automated build
 
 Workflow: `.github/workflows/uwp-msix.yml`. Pushes to `port/uwp-v7533`

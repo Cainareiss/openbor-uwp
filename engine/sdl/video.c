@@ -13,6 +13,9 @@
 #else
 
 #include "sdlport.h"
+#if UWP
+#include "uwp_present.h"
+#endif
 #include "SDL2_framerate.h" // Kratus (01-2023) Added a FPS limit option in the video settings
 #include <math.h>
 #include "types.h"
@@ -49,6 +52,9 @@ void initSDL()
        SDL_setenv("SDL_AUDIODRIVER", "directsound", true);
     #endif*/
 
+#if UWP
+    init_flags |= SDL_INIT_GAMECONTROLLER;
+#endif
 	if(SDL_Init(init_flags) < 0)
 	{
 		printf("SDL Failed to Init!!!! (%s)\n", SDL_GetError());
@@ -157,6 +163,10 @@ int SetVideoMode(int w, int h, int bpp, bool gl)
 
 int video_set_mode(s_videomodes videomodes)
 {
+#if UWP
+    // Local configs from earlier previews may still request a 320x240 window.
+    savedata.fullscreen = 1;
+#endif
 	stored_videomodes = videomodes;
 	yuv_mode = 0;
 
@@ -202,6 +212,11 @@ int video_set_mode(s_videomodes videomodes)
 
 void video_fullscreen_flip()
 {
+#if UWP
+    // Xbox presents to a single full-screen CoreWindow.
+    savedata.fullscreen = 1;
+    return;
+#endif
 	int restore_yuv = yuv_mode;
 	savedata.fullscreen ^= 1;
 	if(window) video_set_mode(stored_videomodes);
@@ -212,7 +227,16 @@ void blit()
 {
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
 	SDL_RenderClear(renderer);
+#if UWP
+    int w, h;
+    if (SDL_GetRendererOutputSize(renderer, &w, &h) != 0 || w <= 0 || h <= 0) return;
+    int src_w = yuv_mode ? stored_yuv_mode.display_width : stored_videomodes.hRes;
+    int src_h = yuv_mode ? stored_yuv_mode.display_height : stored_videomodes.vRes;
+    SDL_Rect dst = uwp_game_rect(w, h, src_w, src_h, stretch);
+    SDL_RenderCopy(renderer, texture, NULL, &dst);
+#else
 	SDL_RenderCopy(renderer, texture, NULL, NULL);
+#endif
 
 	if (brightness > 0)
 		SDL_SetRenderDrawColor(renderer, 255, 255, 255, brightness-1);
@@ -256,10 +280,16 @@ void video_stretch(int enable)
 	stretch = enable;
 	if(window && !opengl)
 	{
+#if UWP
+        SDL_RenderSetLogicalSize(renderer, 0, 0);
+        SDL_RenderSetScale(renderer, 1.0f, 1.0f);
+        SDL_RenderSetViewport(renderer, NULL);
+#else
 		if(stretch)
 			SDL_RenderSetLogicalSize(renderer, 0, 0);
 		else
 			SDL_RenderSetLogicalSize(renderer, stored_videomodes.hRes, stored_videomodes.vRes);
+#endif
 	}
 }
 
@@ -281,8 +311,12 @@ int video_setup_yuv_overlay(const yuv_video_mode *mode)
 	                            SDL_PIXELFORMAT_YV12,
 	                            SDL_TEXTUREACCESS_STREAMING,
 	                            mode->width, mode->height);
+#if UWP
+    video_stretch(stretch);
+#else
 	if(!stretch)
 		SDL_RenderSetLogicalSize(renderer, mode->display_width, mode->display_height);
+#endif
 	return texture ? 1 : 0;
 }
 
