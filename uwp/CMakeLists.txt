@@ -14,6 +14,11 @@ find_package(Vorbis CONFIG REQUIRED)
 set(ENGINE "${CMAKE_CURRENT_LIST_DIR}/../engine")
 include(sources.cmake)
 configure_file(version.h.in "${CMAKE_CURRENT_BINARY_DIR}/generated/version.h" @ONLY)
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS es.tsv generate_catalog.py)
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/generate_catalog.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/es.tsv" "${CMAKE_CURRENT_BINARY_DIR}/generated/spanish.inc"
+    COMMAND_ERROR_IS_FATAL ANY)
 add_library(openbor-core STATIC ${OPENBOR_CORE_SOURCES})
 target_compile_definitions(openbor-core PRIVATE
     SDL=1 WIN=1 UWP=1 NO_RAM_DEBUGGER OV_EXCLUDE_STATIC_CALLBACKS
@@ -34,6 +39,9 @@ file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/generated/atlas.inc" "${FONT_BYTES}")
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/branding/mark.rgba.z" MARK_HEX HEX)
 string(REGEX REPLACE "(..)" "0x\\1," MARK_BYTES "${MARK_HEX}")
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/generated/mark.inc" "${MARK_BYTES}")
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/branding/beyond.rgb.z" BEYOND_HEX HEX)
+string(REGEX REPLACE "(..)" "0x\\1," BEYOND_BYTES "${BEYOND_HEX}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/generated/beyond.inc" "${BEYOND_BYTES}")
 add_executable(OpenBOR-UWP WIN32 uwp_entry.cpp uwp_memory.cpp launcher.cpp gamepads.cpp library.cpp pak_check.cpp Package.appxmanifest)
 target_include_directories(OpenBOR-UWP PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_options(OpenBOR-UWP PRIVATE /utf-8)

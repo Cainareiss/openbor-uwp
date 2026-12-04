@@ -56,7 +56,7 @@ LibraryResult scan_games(bool usb, const std::string& legacy)
                     if (auto root = child(drive, L"OpenBOR"))
                         append(result.games, child(root, L"Paks"));
                 } catch (const hresult_error&) {
-                    result.message = "Uma pasta USB não pôde ser lida.";
+                    result.message = "No se pudo leer una carpeta del USB.";
                 }
             }
         } else {
@@ -71,7 +71,7 @@ LibraryResult scan_games(bool usb, const std::string& legacy)
                 } catch (const hresult_error& e) {
                     if (e.code() != HRESULT_FROM_WIN32(ERROR_PATH_NOT_FOUND) &&
                         e.code() != HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND))
-                        result.message = "A pasta da versão anterior não pôde ser lida.";
+                        result.message = "No se pudo leer la carpeta de la versión anterior.";
                 }
             }
         }
@@ -84,8 +84,8 @@ LibraryResult scan_games(bool usb, const std::string& legacy)
         }), result.games.end());
     } catch (const std::exception&) {
         result.error = true;
-        result.message = usb ? "USB inacessível. Confira a unidade ou use o Device Portal."
-                             : "Não foi possível ler LocalState/Paks.";
+        result.message = usb ? "No se puede acceder al USB. Revisa la unidad o usa Device Portal."
+                             : "No se pudo leer LocalState/Paks.";
     }
     return result;
 }
@@ -103,7 +103,7 @@ LibraryResult prepare_game(const Game& game, bool usb)
             auto source = game.source->file;
             auto dest = local_paks();
             if (dest.TryGetItemAsync(source.Name()).get()) {
-                result.message = "Já existe um PAK com esse nome na biblioteca.";
+                result.message = "Ya hay un PAK con ese nombre en la biblioteca.";
             } else {
                 auto temporary = source.CopyAsync(dest, L"OpenBOR-import.tmp", NameCollisionOption::GenerateUniqueName).get();
                 try {
@@ -121,8 +121,8 @@ LibraryResult prepare_game(const Game& game, bool usb)
             }
         }
     } catch (const std::exception&) {
-        result.message = usb ? "Falha ao importar. Confira a conexão USB e o espaço livre."
-                             : "Não foi possível abrir o jogo. Atualize a biblioteca.";
+        result.message = usb ? "Error al importar. Revisa la conexión USB y el espacio libre."
+                             : "No se pudo abrir el juego. Actualiza la biblioteca.";
     }
     result.error = !result.message.empty();
     return result;

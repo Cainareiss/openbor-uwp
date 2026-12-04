@@ -11,21 +11,21 @@ static std::uint32_t little32(const unsigned char* p)
 
 const char* check_openbor_pak(std::FILE* file, CoverSlice* cover)
 {
-    if (!file) return "Não foi possível abrir o arquivo. Confira se ele ainda está na pasta.";
-    if (std::fseek(file, 0, SEEK_END)) return "Não foi possível medir o PAK.";
+    if (!file) return "No se pudo abrir el archivo. Comprueba que siga en la carpeta.";
+    if (std::fseek(file, 0, SEEK_END)) return "No se pudo obtener el tamaño del PAK.";
     const long length = std::ftell(file);
     if (length < 0 || length > 0x7ffff000L)
-        return "Este PAK ultrapassa o limite de 2 GiB do leitor do OpenBOR.";
+        return "Este PAK supera el límite de 2 GiB del lector de OpenBOR.";
     unsigned char header[12];
     if (length < 26 || std::fseek(file, 0, SEEK_SET) || std::fread(header, 1, 8, file) != 8)
-        return "Arquivo incompleto. Copie o .pak novamente.";
+        return "Archivo incompleto. Vuelve a copiar el .pak.";
     if (little32(header + 4) != 0)
-        return "Formato incompatível. Extraia o .pak de dentro do ZIP ou 7z.";
+        return "Formato incompatible. Extrae el .pak del ZIP o del 7z.";
     if (std::fseek(file, -4, SEEK_END) || std::fread(header, 1, 4, file) != 4)
-        return "Não foi possível ler o índice do PAK.";
+        return "No se pudo leer el índice del PAK.";
     const auto end = static_cast<std::uint32_t>(length - 4);
     const auto index = little32(header);
-    const char* invalid = "Índice do PAK inválido ou incompleto.";
+    const char* invalid = "El índice del PAK es incorrecto o está incompleto.";
     if (index < 8 || index >= end || std::fseek(file, index, SEEK_SET)) return invalid;
     bool models = false;
     for (auto pos = index; pos < end;) {
@@ -48,5 +48,5 @@ const char* check_openbor_pak(std::FILE* file, CoverSlice* cover)
              !std::strcmp(name.data(), "data/bgs/title.bmp"))) *cover = {offset, size};
         pos += record;
     }
-    return models ? "" : "Este PAK não contém a lista de modelos do OpenBOR (data/models.txt).";
+    return models ? "" : "Este PAK no contiene la lista de modelos de OpenBOR (data/models.txt).";
 }

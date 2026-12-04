@@ -220,8 +220,27 @@ void ob_addtrans(char *id, char *str)
     List_InsertAfter(transList, (void *)NAME(str), id);
 }
 
+#ifdef UWP
+static const struct { const char *key; char *value; } spanish[] = {
+#include "spanish.inc"
+};
+#endif
+
 char *ob_gettrans(char *id)
 {
+#ifdef UWP
+    size_t low = 0, high = sizeof(spanish) / sizeof(spanish[0]);
+    if(!id) return NULL;
+    while(low < high)
+    {
+        size_t mid = low + (high - low) / 2;
+        int order = strcmp(id, spanish[mid].key);
+        if(!order) return spanish[mid].value;
+        if(order < 0) high = mid;
+        else low = mid + 1;
+    }
+    return transList && List_FindByName(transList, id) ? (char *)List_Retrieve(transList) : id;
+#else
     static char *lastid = NULL;
     static char *laststr = NULL;
 
@@ -239,6 +258,7 @@ char *ob_gettrans(char *id)
 
 
     return (laststr = id);
+#endif
 }
 
 

@@ -1,0 +1,225 @@
+Done!	¡Listo!
+ Done!	 ¡Listo!
+ - Device Not Ready	 - Dispositivo no disponible
+%d%% AC Power	%d%% con corriente
+%i by Module	%i por el juego
+%s - Finish Game %i Times To UnLock	%s - Completa el juego %i veces
+%s - Finish Game To UnLock	%s - Completa el juego para desbloquear
+%s KBytes	%s KB
+Advanced Options...	Opciones avanzadas...
+Advanced Sound Options	Sonido avanzado
+Analog Pad Disabled	Palanca desactivada
+Analog Pad Enabled	Palanca activada
+Apply	Aplicar
+Automatic	Automático
+BGM:	Música:
+Back	Volver
+Basic Properties:	Propiedades básicas:
+Battery:	Batería:
+Bilinear	Bilineal
+Bits:	Bits:
+Brightness:	Brillo:
+CPU Speed:	Velocidad de CPU:
+Calculating...	Calculando...
+Cancel	Cancelar
+Charging:	Cargando:
+Cheat Options	Trucos
+Cheat Options...	Trucos...
+Cheats:	Trucos:
+Choose Mode	Elige un modo
+Clear Bonus	Bono por completar
+Collision Attack:	Colisión de ataque:
+Collision Body:	Colisión del cuerpo:
+Collision Entity:	Colisión de entidad:
+Complete	Completado
+Config Settings...	Configuración...
+Configuration Settings	Configuración
+Continue	Continuar
+Control Options	Controles
+Control Options...	Controles...
+Credit %i	Crédito %i
+Credits:	Créditos:
+Debug Settings	Depuración
+Debug Settings...	Depuración...
+Default	Por defecto
+Disabled by Module	Desactivado por el juego
+Disabled	Desactivado
+Discard	Descartar
+Disconnected	Desconectado
+Display Mode:	Modo de pantalla:
+Display:	Pantalla:
+Effects Volume:	Vol. de efectos:
+Enabled by Module	Activado por el juego
+Enabled	Activado
+End Game	Terminar partida
+Features:	Funciones:
+File Logging:	Guardar registro:
+Filters:	Filtros:
+FPS: %03d	FPS: %03d
+FPS Limit:	Límite de FPS:
+Free RAM: %s KBytes	RAM libre: %s KB
+Free Ram: %s KB	RAM libre: %s KB
+Frequency:	Frecuencia:
+Full	Completa
+Fullscreen Type:	Pantalla completa:
+GAME OVER	FIN DE LA PARTIDA
+GFX Filters:	Filtros gráficos:
+Game Mode	Modo de juego
+GamePads Enabled	Mandos activados
+GamePads Disabled	Mandos desactivados
+Gamma:	Gamma:
+Guide R/L Thumbsticks	Guía de las palancas D/I
+Hall Of Fame	Salón de la fama
+Hardware Filter:	Filtro de hardware:
+High Quality	Alta calidad
+How To Play	Cómo jugar
+Implacable March:	Marcha implacable:
+Infinite Credits:	Créditos infinitos:
+Infinite Credits Off	Créditos infinitos: no
+Infinite Credits On	Créditos infinitos: sí
+Infinite Energy:	Energía infinita:
+Infinite Health:	Salud infinita:
+Infinite Health Off	Salud infinita: no
+Infinite Health On	Salud infinita: sí
+Infinite Lives:	Vidas infinitas:
+Infinite Lives Off	Vidas infinitas: no
+Infinite Lives On	Vidas infinitas: sí
+Level:	Nivel:
+Life bonus	Bono de vida
+Load Game	Cargar partida
+Load Settings From Default.cfg%s	Cargar Default.cfg%s
+Loading...	Cargando...
+Master Volume:	Volumen general:
+Max Players:	Máx. jugadores:
+Mode:	Modo:
+Music Volume:	Vol. de música:
+Multihit Glitch:	Fallo multigolpe:
+Multihit Glitch Off	Fallo multigolpe: no
+Multihit Glitch On	Fallo multigolpe: sí
+New Game	Nueva partida
+No	No
+None	Ninguno
+Not Found!	No encontrado
+No cheats available.	No hay trucos disponibles.
+Nunchuk Analog Disabled	Palanca Nunchuk desactivada
+Nunchuk Analog Enabled	Palanca Nunchuk activada
+OK	Aceptar
+Off	No
+On	Sí
+OpenGL	OpenGL
+Options	Opciones
+Overscan:	Sobreexploración:
+Performance:	Rendimiento:
+PRESS START	PULSA INICIO
+Pause	Pausa
+Player %i	Jugador %i
+Player Lives:	Vidas por jugador:
+Players:	Jugadores:
+Please Wait	Espera...
+Position:	Posición:
+Preserve Aspect Ratio	Mantener proporción
+Press R/L Thumbsticks	Pulsa las palancas D/I
+Press Start	Pulsa inicio
+Press Start to apply, Up or Down to cancel	Inicio: aplicar. Arriba o abajo: cancelar
+Quit	Salir
+Range:	Alcance:
+Ready!	¡Prepárate!
+Reset	Restablecer
+Restore OpenBoR Defaults%s	Restablecer OpenBOR%s
+Rumble Enabled	Vibración activada
+Rumble Disabled	Vibración desactivada
+Rush Bonus	Bono por combo
+Save Settings To Default.cfg%s	Guardar en Default.cfg%s
+Saved File:	Archivo guardado:
+Scale:	Escala:
+Screen Size:	Tamaño de pantalla:
+Screen:	Pantalla:
+SDL	SDL
+Select Hero	Elige un héroe
+Setup Player 1...	Configurar jugador 1...
+Setup Player 2...	Configurar jugador 2...
+Setup Player 3...	Configurar jugador 3...
+Setup Player 4...	Configurar jugador 4...
+Setup Player %i...	Configurar jugador %i...
+SFX Volume:	Vol. de efectos:
+Show Titles:	Mostrar títulos:
+Simple	Simple
+Software Filter:	Filtro de software:
+Sound Options	Sonido
+Sound Options...	Sonido...
+Sound Volume:	Volumen:
+Stage %i Complete!	¡Fase %i completada!
+Stage	Fase
+Stage:	Fase:
+Start Game	Jugar
+Stretch to Screen	Ajustar a la pantalla
+System Options	Sistema
+System Options...	Sistema...
+TIME OVER	TIEMPO AGOTADO
+Touch of Death:	Toque mortal:
+Touchpad Vibration Enabled	Vibración táctil activada
+Touchpad Vibration Disabled	Vibración táctil desactivada
+Total RAM:	RAM total:
+Total RAM: %s KBytes	RAM total: %s KB
+Total Score	Puntuación total
+Used RAM:	RAM en uso:
+Used RAM: %s KBytes	RAM en uso: %s KB
+Used Ram: %s KB	RAM en uso: %s KB
+Versus Damage:	Daño entre jugadores:
+Video Backend:	Motor de vídeo:
+Video Options	Vídeo
+Video Options...	Vídeo...
+VSync:	Sincronización V:
+Window Offset:	Posición de ventana:
+Window	Ventana
+Yes	Sí
+Unknown	Desconocido
+Sprites: %d / %d	Sprites: %d / %d
+%i	%i
+%s KB	%s KB
+Move Up	Mover arriba
+Move Down	Mover abajo
+Move Left	Mover a la izquierda
+Move Right	Mover a la derecha
+Attack 1	Ataque 1
+Attack 2	Ataque 2
+Attack 3	Ataque 3
+Attack 4	Ataque 4
+Jump	Saltar
+Special	Especial
+Start	Inicio
+Screenshot	Captura
+Exit	Salir
+Credits	Créditos
+Project Lead	Dirección
+Developer	Desarrollo
+Former Staff	Antiguo equipo
+Ports	Adaptaciones
+Name:	Nombre:
+Base:	Base:
+X,Y,Z:	X,Y,Z:
+HP, MP:	PV, PM:
+16-Bit Simple 2x	16 bits Simple 2x
+16-Bit Bilinear	16 bits Bilineal
+16-Bit 2xSaI	16 bits 2xSaI
+16-Bit Super 2xSaI	16 bits Super 2xSaI
+16-Bit Super Eagle	16 bits Super Eagle
+16-Bit Advance Mame2x	16 bits Advance Mame2x
+16-Bit Lq2x	16 bits Lq2x
+16-Bit Hq2x	16 bits Hq2x
+16-Bit ScanLines	16 bits Líneas
+16-Bit ScanLines TV	16 bits Líneas de TV
+16-Bit TV 2x	16 bits TV 2x
+16-Bit Dot Matrix	16 bits Matriz de puntos
+32-Bit Simple 2x	32 bits Simple 2x
+32-Bit Bilinear	32 bits Bilineal
+32-Bit 2xSaI	32 bits 2xSaI
+32-Bit Super 2xSaI	32 bits Super 2xSaI
+32-Bit Super Eagle	32 bits Super Eagle
+32-Bit Advance Mame2x	32 bits Advance Mame2x
+32-Bit Lq2x	32 bits Lq2x
+32-Bit Hq2x	32 bits Hq2x
+32-Bit ScanLines	32 bits Líneas
+32-Bit ScanLines TV	32 bits Líneas de TV
+32-Bit TV 2x	32 bits TV 2x
+32-Bit Dot Matrix	32 bits Matriz de puntos

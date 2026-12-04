@@ -14,8 +14,8 @@ using Buttons = std::uint32_t;
 constexpr Buttons bit(uwp_button b) { return Buttons(1) << b; }
 std::array<Buttons,UWP_PAD_SLOTS> held{}, pressed{};
 std::array<SDL_GameController*,UWP_PAD_SLOTS> controllers{};
-const char* const names[] = {"Up","Down","Left","Right","A","B","X","Y",
-                             "LB","RB","Menu","View","LT","RT","LS","RS"};
+const char* const names[] = {"Arriba","Abajo","Izquierda","Derecha","A","B","X","Y",
+                             "LB","RB","Men\372","Vista","LT","RT","LS","RS"};
 
 void sample(int slot, Buttons current) {
     pressed[slot] = current & ~held[slot];
@@ -123,7 +123,7 @@ const char* uwp_pad_keyname(int code) {
     static char label[24];
     int key=code-UWP_PAD_KEY_BASE;
     if(key<0 || key>=int(UWP_PAD_SLOTS)*PAD_BUTTON_COUNT) return nullptr;
-    std::snprintf(label,sizeof label,"P%d %s",1+key/PAD_BUTTON_COUNT,names[key%PAD_BUTTON_COUNT]);
+    std::snprintf(label,sizeof label,"J%d %s",1+key/PAD_BUTTON_COUNT,names[key%PAD_BUTTON_COUNT]);
     return label;
 }
 void uwp_pads_close() {

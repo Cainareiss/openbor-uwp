@@ -21986,28 +21986,28 @@ void draw_properties_entity(entity *entity, int offset_z, int color, s_drawmetho
 	// on type of property.
 
 	// Name
-	output_label[DRAW_PROPERTIES_KEY_NAME] = "Name: ";
+	output_label[DRAW_PROPERTIES_KEY_NAME] = Tr("Name:");
 	output_value[DRAW_PROPERTIES_KEY_NAME] = NULL;
 	str_size = snprintf(output_value[DRAW_PROPERTIES_KEY_NAME], 0, output_format[DRAW_PROPERTIES_KEY_NAME], entity->model->name) + 1;
 	output_value[DRAW_PROPERTIES_KEY_NAME] = malloc(str_size);
 	snprintf(output_value[DRAW_PROPERTIES_KEY_NAME], str_size, output_format[DRAW_PROPERTIES_KEY_NAME], entity->model->name);
 
 	// Base
-	output_label[DRAW_PROPERTIES_KEY_BASE] = "Base: ";
+	output_label[DRAW_PROPERTIES_KEY_BASE] = Tr("Base:");
 	output_value[DRAW_PROPERTIES_KEY_BASE] = NULL;
 	str_size = snprintf(output_value[DRAW_PROPERTIES_KEY_BASE], 0, output_format[DRAW_PROPERTIES_KEY_BASE], (int)entity->base) + 1;
 	output_value[DRAW_PROPERTIES_KEY_BASE] = malloc(str_size);
 	snprintf(output_value[DRAW_PROPERTIES_KEY_BASE], str_size, output_format[DRAW_PROPERTIES_KEY_BASE], (int)entity->base);
 
 	// XYZ
-	output_label[DRAW_PROPERTIES_KEY_POS] = "X,Y,Z: ";
+	output_label[DRAW_PROPERTIES_KEY_POS] = Tr("X,Y,Z:");
 	output_value[DRAW_PROPERTIES_KEY_POS] = NULL;
 	str_size = snprintf(output_value[DRAW_PROPERTIES_KEY_POS], 0, output_format[DRAW_PROPERTIES_KEY_POS], (int)entity->position.x, (int)entity->position.y, (int)entity->position.z) + 1;
 	output_value[DRAW_PROPERTIES_KEY_POS] = malloc(str_size);
 	snprintf(output_value[DRAW_PROPERTIES_KEY_POS], str_size, output_format[DRAW_PROPERTIES_KEY_POS], (int)entity->position.x, (int)entity->position.y, (int)entity->position.z);
 
 	// HP & MP
-	output_label[DRAW_PROPERTIES_KEY_STATUS] = "HP, MP: ";
+	output_label[DRAW_PROPERTIES_KEY_STATUS] = Tr("HP, MP:");
 	output_value[DRAW_PROPERTIES_KEY_STATUS] = NULL;
 	str_size = snprintf(output_value[DRAW_PROPERTIES_KEY_STATUS], 0, output_format[DRAW_PROPERTIES_KEY_STATUS], (int)entity->energy_state.health_current, (int)entity->energy_state.mp_current) + 1;
 	output_value[DRAW_PROPERTIES_KEY_STATUS] = malloc(str_size);
@@ -46047,20 +46047,20 @@ void display_credits()
     {
         m = 2;
 
-        font_printf(_strmidx(2, "Credits"), s,  2, 0, "Credits");
+        font_printf(_strmidx(2, Tr("Credits")), s,  2, 0, Tr("Credits"));
 
         font_printf(_strmidx(1, "OpenBOR"), s + v * m,  1, 0, "OpenBOR"); ++m;
 
         font_printf(col1, s + v * m,  0, 0, "Caskey, Damon V.");
-        font_printf(col2, s + v * m,  0, 0, "Project Lead"); ++m;
+        font_printf(col2, s + v * m,  0, 0, Tr("Project Lead")); ++m;
 
         font_printf(col1, s + v * m,  0, 0, "Msmalik681");
-        font_printf(col2, s + v * m,  0, 0, "Developer"); ++m;
+        font_printf(col2, s + v * m,  0, 0, Tr("Developer")); ++m;
 
         font_printf(col1, s + v * m,  0, 0, "Plombo");
-        font_printf(col2, s + v * m,  0, 0, "Developer"); ++m;
+        font_printf(col2, s + v * m,  0, 0, Tr("Developer")); ++m;
 
-        font_printf(_strmidx(1, "Former Staff"), s + v * m,  1, 0, "Former Staff"); ++m;
+        font_printf(_strmidx(1, Tr("Former Staff")), s + v * m,  1, 0, Tr("Former Staff")); ++m;
 
         font_printf(col1, s + v * m, 0, 0, "Fightn Words");
         font_printf(col2, s + v * m,  0, 0, "Fugue"); ++m;
@@ -46073,7 +46073,7 @@ void display_credits()
         font_printf(col1, s + v * m,  0, 0, "uTunnels");
 		font_printf(col2, s + v * m,  0, 0, "White Dragon"); ++m;
 
-        font_printf(_strmidx(1, "Ports"), s + v * m,  1, 0, "Ports"); ++m;
+        font_printf(_strmidx(1, Tr("Ports")), s + v * m,  1, 0, Tr("Ports")); ++m;
         font_printf(col1, s + v * m, 0, 0, "PSP/Linux/OSX");
         font_printf(col2, s + v * m, 0, 0, "SX"); ++m;
 		/*
@@ -48978,7 +48978,7 @@ finish:
         {
             if(!disabledkey[i])
             {
-                _menutext((selector == i), col1, voffset, "%s", buttonnames[i]);
+                _menutext((selector == i), col1, voffset, "%s", Tr(buttonnames[i]));
                 _menutext((selector == i), col2, voffset, "%s", control_getkeyname(savedata.keys[player][i]));
                 voffset++;
             }
@@ -50764,7 +50764,11 @@ void openborMain(int argc, char **argv)
                     relback = 1;
                     break;
                 default:
+#ifdef UWP
+                    quit = (bothnewkeys & (FLAG_START | FLAG_JUMP | FLAG_ATTACK)) != 0;
+#else
                     quit = 1;
+#endif
                     break;
                 }
                 introtime = _time + GAME_SPEED * 20;

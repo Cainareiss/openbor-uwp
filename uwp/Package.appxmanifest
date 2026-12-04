@@ -5,22 +5,22 @@
   <Identity Name="Cainareiss.OpenBOR.UWP" Publisher="CN=Cainareiss.OpenBOR.Test"
             Version="4.0.7533.0" ProcessorArchitecture="x64" />
   <Properties>
-    <DisplayName>OpenBOR UWP Preview</DisplayName>
-    <PublisherDisplayName>Cainareiss (unofficial port)</PublisherDisplayName>
-    <Description>Experimental OpenBOR UWP port based on build 7533.</Description>
+    <DisplayName>OpenBOR UWP</DisplayName>
+    <PublisherDisplayName>Cainareiss (versión no oficial)</PublisherDisplayName>
+    <Description>Versión de OpenBOR para Xbox basada en la compilación 7533.</Description>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
   <Dependencies>
     <TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
     <PackageDependency Name="Microsoft.VCLibs.140.00" Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US" MinVersion="14.0.0.0" />
   </Dependencies>
-  <Resources><Resource Language="pt-br" /><Resource Language="en-us" /></Resources>
+  <Resources><Resource Language="es-ES" /></Resources>
   <Applications>
     <Application Id="OpenBOR" Executable="OpenBOR-UWP.exe" EntryPoint="OpenBOR_UWP.App">
-      <uap:VisualElements DisplayName="OpenBOR UWP Preview"
+      <uap:VisualElements DisplayName="OpenBOR UWP"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png"
-        BackgroundColor="#0D131B" Description="Biblioteca de jogos OpenBOR" />
+        BackgroundColor="#0D131B" Description="Biblioteca de juegos de OpenBOR" />
       <Extensions>
         <uap:Extension Category="windows.fileTypeAssociation">
           <uap:FileTypeAssociation Name="openborpak">

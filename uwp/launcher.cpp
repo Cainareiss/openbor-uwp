@@ -25,6 +25,9 @@ constexpr unsigned char atlas[] = {
 constexpr unsigned char logo_bytes[] = {
 #include "mark.inc"
 };
+constexpr unsigned char beyond_bytes[] = {
+#include "beyond.inc"
+};
 constexpr int widths[] = {
 #include "font/widths.inc"
 };
@@ -34,7 +37,8 @@ struct Screen {
     SDL_Texture* cover = nullptr;
     SDL_Texture* font = nullptr;
     SDL_Texture* logo = nullptr;
-    ~Screen() { SDL_DestroyTexture(logo); SDL_DestroyTexture(cover); SDL_DestroyTexture(font); SDL_DestroyRenderer(r); }
+    SDL_Texture* beyond = nullptr;
+    ~Screen() { SDL_DestroyTexture(beyond); SDL_DestroyTexture(logo); SDL_DestroyTexture(cover); SDL_DestroyTexture(font); SDL_DestroyRenderer(r); }
     bool init() {
         if (!r || SDL_RenderSetLogicalSize(r, 1280, 720) != 0) return false;
         std::vector<unsigned char> alpha(640 * 616);
@@ -55,7 +59,14 @@ struct Screen {
         logo=SDL_CreateTexture(r,SDL_PIXELFORMAT_RGBA32,SDL_TEXTUREACCESS_STATIC,320,320);
         if(!logo || SDL_UpdateTexture(logo,nullptr,rgba.data(),320*4)!=0) return false;
         SDL_SetTextureBlendMode(logo,SDL_BLENDMODE_BLEND);
-        return font != nullptr;
+        std::vector<unsigned char> portrait(112*112*3);
+        size=static_cast<uLongf>(portrait.size());
+        if(uncompress(portrait.data(), &size, beyond_bytes, sizeof(beyond_bytes))!=Z_OK || size!=portrait.size()) return false;
+        auto photo=SDL_CreateRGBSurfaceWithFormatFrom(portrait.data(),112,112,24,112*3,SDL_PIXELFORMAT_RGB24);
+        if(!photo) return false;
+        beyond=SDL_CreateTextureFromSurface(r,photo);
+        SDL_FreeSurface(photo);
+        return font && beyond;
     }
     void color(SDL_Color c) { SDL_SetRenderDrawColor(r,c.r,c.g,c.b,255); }
     void box(int x, int y, int w, int h, SDL_Color c) {
@@ -157,16 +168,21 @@ void draw(Screen& s, const std::vector<Game>& games,int cursor,bool usb,
     s.color(ink); SDL_RenderClear(s.r);
     SDL_Rect mark{62,19,76,76};
     SDL_RenderCopy(s.r,s.logo,nullptr,&mark); s.text("OpenBOR",149,38,33,white);
-    s.text("ARCADE  /  BIBLIOTECA",954,52,16,soft);
+    if (!usb) {
+        SDL_Rect credit{923,32,53,53};
+        SDL_RenderCopy(s.r,s.beyond,nullptr,&credit);
+        s.text("Creado con la ayuda de",988,31,16,soft,229);
+        s.text("Beyond",988,53,21,white,229);
+    }
     s.box(64,103,1152,2,edge);
-    s.text(usb ? "Importar do USB" : "Meus jogos",62,127,49,white);
-    s.text(std::to_string(games.size()) + (games.size()==1 ? " jogo" : " jogos"),66,204,19,soft);
+    s.text(usb ? "Importar desde USB" : "Mis juegos",62,127,49,white);
+    s.text(std::to_string(games.size()) + (games.size()==1 ? " juego" : " juegos"),66,204,19,soft);
     const int first=std::max(0,cursor-3);
     if (games.empty()) {
         s.box(64,254,660,260,card);
-        s.text(busy ? "Carregando..." : usb ? "Nenhum PAK no USB" : "Biblioteca vazia",92,286,31,white);
-        s.text(usb ? "Coloque os arquivos na pasta Paks do USB." : "Importe seus arquivos .pak pelo USB",92,367,23,soft,596);
-        s.text(usb ? "Depois, pressione Y para atualizar." : "ou envie para LocalState/Paks pelo Device Portal.",92,407,21,soft,596);
+        s.text(busy ? "Cargando..." : usb ? "Sin archivos PAK en el USB" : "Biblioteca vacía",92,286,31,white);
+        s.text(usb ? "Guarda los juegos en la carpeta Paks del USB." : "Importa tus archivos .pak desde un USB",92,367,23,soft,596);
+        s.text(usb ? "Después, pulsa Y para actualizar." : "o usa Device Portal para enviarlos a LocalState/Paks.",92,407,21,soft,596);
     }
     for(int i=first;i<static_cast<int>(games.size()) && i<first+4;++i) {
         bool focus=i==cursor; int y=252+(i-first)*75;
@@ -178,16 +194,16 @@ void draw(Screen& s, const std::vector<Game>& games,int cursor,bool usb,
     std::string title=games.empty() ? "OpenBOR Arcade" : games[cursor].name.substr(0,games[cursor].name.size()-4);
     s.artwork(title,{750,252,466,210});
     s.box(750,462,466,79,{29,44,51,255});
-    s.text(usb ? "UNIDADE EXTERNA" : "ARCADE",768,469,14,lime);
+    s.text(usb ? "UNIDAD EXTERNA" : "ARCADE",768,469,14,lime);
     s.text(title,768,492,25,white,430);
     s.text(status,65,563,21,error ? SDL_Color{255,164,136,255} : soft,1150);
     s.box(64,620,1152,2,edge);
     auto prompt=[&](int x,const char* b,const char* label,SDL_Color col) {
         s.box(x,646,34,34,col); s.text(b,x+8,647,22,ink); s.text(label,x+46,646,22,white);
     };
-    prompt(64,"A",usb ? "Importar" : "Jogar",lime);
-    prompt(306,"X",usb ? "Meus jogos" : "Abrir USB",{131,192,235,255});
-    prompt(625,"Y","Atualizar",{242,200,112,255});
+    prompt(64,"A",usb ? "Importar" : "Jugar",lime);
+    prompt(306,"X",usb ? "Mis juegos" : "Abrir USB",{131,192,235,255});
+    prompt(625,"Y","Actualizar",{242,200,112,255});
     SDL_RenderPresent(s.r);
 }
 
@@ -219,7 +235,7 @@ extern "C" int uwp_choose_game(const char* legacy,char* pack,size_t capacity)
     std::future<LibraryResult> job;
     auto scan=[&]() {
         games.clear(); cursor=0; error=false; preparing=false;
-        status=usb ? "Procurando arquivos .pak no USB..." : "Lendo a biblioteca...";
+        status=usb ? "Buscando archivos .pak en el USB..." : "Leyendo la biblioteca...";
         job=std::async(std::launch::async,scan_games,usb,std::string(legacy));
     };
     std::future<Cover> preview;
@@ -242,7 +258,7 @@ extern "C" int uwp_choose_game(const char* legacy,char* pack,size_t capacity)
                 std::memcpy(pack,keyname.c_str(),keyname.size()+1);
                 int fd=openpackfile("data/models.txt",pack);
                 if(fd>=0) { closepackfile(fd); return 1; }
-                error=true; status="O motor não conseguiu ler data/models.txt deste PAK.";
+                error=true; status="El motor no pudo leer data/models.txt en este PAK.";
             }
         }
         std::wstring desired=(!usb && !games.empty()) ? games[cursor].path : L"";
@@ -275,7 +291,6 @@ extern "C" int uwp_choose_game(const char* legacy,char* pack,size_t capacity)
             }
         }
         if(job.valid()) continue;
-        if(a==Action::back && !usb) return 0;
         if(a==Action::source || (a==Action::back && usb)) { usb=!usb; scan(); }
         else if(a==Action::refresh) {
             if(!games.empty()) preferred=games[cursor].path;
@@ -286,7 +301,7 @@ extern "C" int uwp_choose_game(const char* legacy,char* pack,size_t capacity)
                 status.clear(); error=false;
             }
             if(a==Action::accept) {
-                status=usb ? "Copiando e verificando o PAK..." : "Verificando o PAK...";
+                status=usb ? "Copiando y comprobando el PAK..." : "Comprobando el PAK...";
                 error=false; preparing=true;
                 job=std::async(std::launch::async,prepare_game,games[cursor],usb);
             }

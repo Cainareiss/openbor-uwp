@@ -64,6 +64,11 @@ void getPads(Uint8* keystate, Uint8* keystate_def)
 		switch(ev.type)
 		{
 			case SDL_KEYDOWN:
+#if UWP
+                // SDL also emits an AC_BACK keystroke for the system request.
+                // Physical B is already processed by the gamepad input path.
+                if (ev.key.keysym.scancode == SDL_SCANCODE_AC_BACK) break;
+#endif
 #ifdef SDL2
 				lastkey = ev.key.keysym.scancode;
 				if((keystate[SDL_SCANCODE_LALT] || keystate[SDL_SCANCODE_RALT]) && (lastkey == SDL_SCANCODE_RETURN))
